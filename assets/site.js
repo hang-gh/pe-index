@@ -342,6 +342,29 @@
     </svg>`;
   }
 
+  function perfSpark(team) {
+    const ys = team.history.map((p) => Number(p.performance));
+    const w = 84;
+    const h = 28;
+    const pad = 3;
+    let min = Math.min(...ys);
+    let max = Math.max(...ys);
+    if (min === max) { min -= 1; max += 1; }
+    const x = (i) => pad + (i / Math.max(ys.length - 1, 1)) * (w - pad * 2);
+    const y = (v) => h - pad - ((v - min) / (max - min)) * (h - pad * 2);
+    const d = ys.map((v, i) => `${i ? "L" : "M"}${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(" ");
+    const last = ys[ys.length - 1];
+    const first = ys[0];
+    const color = last > first ? "#d6453d" : last < first ? "#0c6b45" : "#5c564c";
+    const end = ys.length - 1;
+    return `<a class="spark" href="${teamLink(team)}#kline" aria-label="${esc(team.nameZh)}表现指数走势">
+      <svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" aria-hidden="true">
+        <path d="${d}" fill="none" stroke="${color}" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/>
+        <circle cx="${x(end).toFixed(1)}" cy="${y(last).toFixed(1)}" r="1.7" fill="${color}"/>
+      </svg>
+    </a>`;
+  }
+
   function teamLink(team) {
     return `team.html?id=${encodeURIComponent(team.id)}`;
   }
@@ -373,7 +396,7 @@
         <button type="button" data-sort="performance" aria-pressed="true">按表现指数</button>
         <button type="button" data-sort="expectation" aria-pressed="false">按预期指数</button>
       </div>
-      <p class="muted">俱乐部旁边的「K线」打开这支球队的日K，可切换表现指数和预期指数。</p>
+      <p class="muted">俱乐部旁边的小图是表现指数走势，点开可看日K，可切换表现指数和预期指数。</p>
       <div id="board"></div>
       <section class="panel">
         <h2>数据说明</h2>
@@ -399,7 +422,7 @@
         </tr></thead>
         <tbody>${rows.map((t) => `<tr>
           <td>${key === "expectation" ? t.rankExp : t.rankPerf}</td>
-          <td><div class="club-line"><a class="club" href="${teamLink(t)}"><b>${t.nameZh}</b><span>${t.nameEn}</span></a><a class="kline-entry" href="${teamLink(t)}#kline">K线</a></div></td>
+          <td><div class="club-line"><a class="club" href="${teamLink(t)}"><b>${t.nameZh}</b><span>${t.nameEn}</span></a>${perfSpark(t)}</div></td>
           <td>${int(t.performance)}</td>
           <td>${sign(t.perfChangeLast, 0)}</td>
           <td>${sign(t.perfChangeSeason, 0)}</td>

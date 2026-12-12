@@ -142,20 +142,14 @@ table.board a { text-decoration: none; }
 .club { display: flex; flex-direction: column; line-height: 1.2; flex: none; }
 .club b { font-size: 16px; white-space: nowrap; }
 .club span { color: var(--ink-soft); font-size: 12px; white-space: nowrap; }
-.kline-entry {
+.spark {
   flex: none;
-  white-space: nowrap;
-  text-decoration: none;
-  font-size: 12px;
-  letter-spacing: 0.06em;
-  border: 1px solid var(--k-up);
-  color: var(--k-up);
-  border-radius: 999px;
-  padding: 2px 8px;
-  line-height: 1.45;
+  display: block;
+  line-height: 0;
+  border-radius: 4px;
 }
-.kline-entry:visited { color: var(--k-up); }
-.kline-entry:hover { background: var(--k-up); color: #fffaf2; }
+.spark svg { display: block; }
+.spark:hover { background: rgba(27, 25, 20, 0.06); }
 .up { color: var(--green); }
 .down { color: var(--red); }
 .flat { color: var(--ink-soft); }
