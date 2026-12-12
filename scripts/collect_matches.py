@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
-"""Collect real 2026-27 results and pre-match prices for the 15-club index.
+"""Collect real 2026-27 results and pre-match prices for pe index.
+
+pe index is the 20 Premier League clubs. Scoring rules are unchanged.
 
 Scores come from ESPN's public scoreboard. Two super cups that ESPN does not
 list are added from cited match reports. Polymarket pre-kickoff prices are the
@@ -11,6 +13,7 @@ card or a missing price stays null.
 from __future__ import annotations
 
 import json
+import os
 import re
 import time
 import unicodedata
@@ -38,46 +41,47 @@ SEASON_START = datetime(2026, 8, 1, tzinfo=timezone.utc)
 PL_TABLE_BEFORE = datetime(2026, 12, 7, tzinfo=timezone.utc)
 FETCH_HARD_FAILURES: set[str] = set()
 
+# 2026-27 Premier League. ESPN ids are from the eng.1 teams feed.
+# Promoted: Coventry City, Ipswich Town, Hull City.
+# Relegated out: West Ham United, Burnley, Wolverhampton Wanderers.
+# Club list: https://www.premierleague.com/en/news/4365156
 TEAMS = {
     "ARS": {"espn": "359", "zh": "阿森纳", "en": "Arsenal"},
-    "MUN": {"espn": "360", "zh": "曼联", "en": "Manchester United"},
-    "LIV": {"espn": "364", "zh": "利物浦", "en": "Liverpool"},
+    "AVL": {"espn": "362", "zh": "阿斯顿维拉", "en": "Aston Villa"},
+    "BOU": {"espn": "349", "zh": "伯恩茅斯", "en": "AFC Bournemouth"},
+    "BRE": {"espn": "337", "zh": "布伦特福德", "en": "Brentford"},
+    "BHA": {"espn": "331", "zh": "布莱顿", "en": "Brighton & Hove Albion"},
     "CHE": {"espn": "363", "zh": "切尔西", "en": "Chelsea"},
+    "COV": {"espn": "388", "zh": "考文垂", "en": "Coventry City"},
+    "CRY": {"espn": "384", "zh": "水晶宫", "en": "Crystal Palace"},
+    "EVE": {"espn": "368", "zh": "埃弗顿", "en": "Everton"},
+    "FUL": {"espn": "370", "zh": "富勒姆", "en": "Fulham"},
+    "HUL": {"espn": "306", "zh": "赫尔城", "en": "Hull City"},
+    "IPS": {"espn": "373", "zh": "伊普斯维奇", "en": "Ipswich Town"},
+    "LEE": {"espn": "357", "zh": "利兹联", "en": "Leeds United"},
+    "LIV": {"espn": "364", "zh": "利物浦", "en": "Liverpool"},
     "MCI": {"espn": "382", "zh": "曼城", "en": "Manchester City"},
+    "MUN": {"espn": "360", "zh": "曼联", "en": "Manchester United"},
+    "NEW": {"espn": "361", "zh": "纽卡斯尔", "en": "Newcastle United"},
+    "NFO": {"espn": "393", "zh": "诺丁汉森林", "en": "Nottingham Forest"},
+    "SUN": {"espn": "366", "zh": "桑德兰", "en": "Sunderland"},
     "TOT": {"espn": "367", "zh": "热刺", "en": "Tottenham Hotspur"},
-    "RMA": {"espn": "86", "zh": "皇马", "en": "Real Madrid"},
-    "BAR": {"espn": "83", "zh": "巴萨", "en": "Barcelona"},
-    "ATM": {"espn": "1068", "zh": "马竞", "en": "Atlético Madrid"},
-    "JUV": {"espn": "111", "zh": "尤文", "en": "Juventus"},
-    "MIL": {"espn": "103", "zh": "米兰", "en": "AC Milan"},
-    "INT": {"espn": "110", "zh": "国米", "en": "Inter Milan"},
-    "BAY": {"espn": "132", "zh": "拜仁", "en": "Bayern Munich"},
-    "BVB": {"espn": "124", "zh": "多特", "en": "Borussia Dortmund"},
-    "PSG": {"espn": "160", "zh": "巴黎", "en": "Paris Saint-Germain"},
 }
 ESPN_TO_CODE = {v["espn"]: k for k, v in TEAMS.items()}
+PL_CODES = list(TEAMS)
 
 # kind: league | domestic-cup | uefa | super-cup
 # knockout: whether a decided tie awards advance/eliminate points.
+# Every constituent is an English club, so domestic cups cover all 20.
+# UEFA slugs are queried for all 20; a club with no European football returns an empty schedule.
 COMPS = [
-    {"slug": "eng.1", "kind": "league", "zh": "英超", "en": "Premier League", "pm": "epl", "knockout": False, "teams": ["ARS", "MUN", "LIV", "CHE", "MCI", "TOT"]},
-    {"slug": "esp.1", "kind": "league", "zh": "西甲", "en": "La Liga", "pm": "lal", "knockout": False, "teams": ["RMA", "BAR", "ATM"]},
-    {"slug": "ita.1", "kind": "league", "zh": "意甲", "en": "Serie A", "pm": "sea", "knockout": False, "teams": ["JUV", "MIL", "INT"]},
-    {"slug": "ger.1", "kind": "league", "zh": "德甲", "en": "Bundesliga", "pm": "bun", "knockout": False, "teams": ["BAY", "BVB"]},
-    {"slug": "fra.1", "kind": "league", "zh": "法甲", "en": "Ligue 1", "pm": "fl1", "knockout": False, "teams": ["PSG"]},
-    {"slug": "uefa.champions", "kind": "uefa", "zh": "欧冠", "en": "UEFA Champions League", "pm": "ucl", "knockout": False, "teams": list(TEAMS)},
-    {"slug": "uefa.europa", "kind": "uefa", "zh": "欧联", "en": "UEFA Europa League", "pm": "uel", "knockout": False, "teams": list(TEAMS)},
-    {"slug": "uefa.europa.conf", "kind": "uefa", "zh": "欧协联", "en": "UEFA Conference League", "pm": "col", "knockout": False, "teams": list(TEAMS)},
-    {"slug": "eng.fa", "kind": "domestic-cup", "zh": "足总杯", "en": "FA Cup", "pm": "efa", "knockout": True, "teams": ["ARS", "MUN", "LIV", "CHE", "MCI", "TOT"]},
-    {"slug": "eng.league_cup", "kind": "domestic-cup", "zh": "联赛杯", "en": "EFL Cup", "pm": "efl", "knockout": True, "teams": ["ARS", "MUN", "LIV", "CHE", "MCI", "TOT"]},
-    {"slug": "esp.copa_del_rey", "kind": "domestic-cup", "zh": "国王杯", "en": "Copa del Rey", "pm": "cdr", "knockout": True, "teams": ["RMA", "BAR", "ATM"]},
-    {"slug": "ita.coppa_italia", "kind": "domestic-cup", "zh": "意大利杯", "en": "Coppa Italia", "pm": "itc", "knockout": True, "teams": ["JUV", "MIL", "INT"]},
-    {"slug": "ger.dfb_pokal", "kind": "domestic-cup", "zh": "德国杯", "en": "DFB-Pokal", "pm": "dfb", "knockout": True, "teams": ["BAY", "BVB"]},
-    {"slug": "fra.coupe_de_france", "kind": "domestic-cup", "zh": "法国杯", "en": "Coupe de France", "pm": "cde", "knockout": True, "teams": ["PSG"]},
-    {"slug": "uefa.super_cup", "kind": "super-cup", "zh": "欧洲超级杯", "en": "UEFA Super Cup", "pm": "usc", "knockout": False, "teams": list(TEAMS)},
-    {"slug": "ger.super_cup", "kind": "super-cup", "zh": "德国超级杯", "en": "DFL-Supercup", "pm": "gsc", "knockout": False, "teams": ["BAY", "BVB"]},
-    {"slug": "esp.super_cup", "kind": "super-cup", "zh": "西班牙超级杯", "en": "Supercopa de España", "pm": "ssc", "knockout": False, "teams": ["RMA", "BAR", "ATM"]},
-    {"slug": "ita.super_cup", "kind": "super-cup", "zh": "意大利超级杯", "en": "Supercoppa Italiana", "pm": "isc", "knockout": False, "teams": ["JUV", "MIL", "INT"]},
+    {"slug": "eng.1", "kind": "league", "zh": "英超", "en": "Premier League", "pm": "epl", "knockout": False, "teams": PL_CODES},
+    {"slug": "uefa.champions", "kind": "uefa", "zh": "欧冠", "en": "UEFA Champions League", "pm": "ucl", "knockout": False, "teams": PL_CODES},
+    {"slug": "uefa.europa", "kind": "uefa", "zh": "欧联", "en": "UEFA Europa League", "pm": "uel", "knockout": False, "teams": PL_CODES},
+    {"slug": "uefa.europa.conf", "kind": "uefa", "zh": "欧协联", "en": "UEFA Conference League", "pm": "col", "knockout": False, "teams": PL_CODES},
+    {"slug": "eng.fa", "kind": "domestic-cup", "zh": "足总杯", "en": "FA Cup", "pm": "efa", "knockout": True, "teams": PL_CODES},
+    {"slug": "eng.league_cup", "kind": "domestic-cup", "zh": "联赛杯", "en": "EFL Cup", "pm": "efl", "knockout": True, "teams": PL_CODES},
+    {"slug": "uefa.super_cup", "kind": "super-cup", "zh": "欧洲超级杯", "en": "UEFA Super Cup", "pm": "usc", "knockout": False, "teams": PL_CODES},
 ]
 
 # ESPN knockout playoff window begins 2027-02-15. Every UEFA match in this
@@ -290,6 +294,34 @@ ZH_NAMES = {
     "AEK Athens": "AEK雅典",
     "Deportivo": "拉科鲁尼亚",
     "Charlton Athletic": "查尔顿",
+    "Stoke City": "斯托克城",
+    "Plymouth Argyle": "普利茅斯",
+    "Birmingham City": "伯明翰",
+    "West Bromwich Albion": "西布朗",
+    "Preston North End": "普雷斯顿",
+    "AFC Wimbledon": "温布尔登",
+    "Lincoln City": "林肯城",
+    "Middlesbrough": "米德尔斯堡",
+    "Millwall": "米尔沃尔",
+    "Reading": "雷丁",
+    "Lech Poznan": "波兹南莱赫",
+    "Lech Poznań": "波兹南莱赫",
+    "Jagiellonia Bialystok": "雅盖隆",
+    "Jagiellonia Białystok": "雅盖隆",
+    "Torreense": "托雷恩斯",
+    "SCU Torreense": "托雷恩斯",
+    "SK Sturm Graz": "格拉茨风暴",
+    "Sturm Graz": "格拉茨风暴",
+    "Kauno Zalgiris": "考纳扎尔吉里斯",
+    "Kauno Žalgiris": "考纳扎尔吉里斯",
+    "Jablonec": "亚布洛内茨",
+    "FK Jablonec": "亚布洛内茨",
+    "Sparta Prague": "布拉格斯巴达",
+    "Sparta Praha": "布拉格斯巴达",
+    "Universitatea Craiova": "克拉约瓦大学",
+    "CS Universitatea Craiova": "克拉约瓦大学",
+    "Viktoria Plzen": "比尔森胜利",
+    "Viktoria Plzeň": "比尔森胜利",
     "HEBC Hamburg": "HEBC汉堡",
     "Slovan Bratislava": "布拉迪斯拉发斯洛万",
     "Norwich City": "诺维奇",
@@ -446,13 +478,22 @@ def norm_name(name: str) -> str:
         ("athletic bilbao", "athletic"),
         ("athletic club", "athletic"),
         ("nottingham forest", "nottingham forest"),
+        ("nottm forest", "nottingham forest"),
+        ("nott m forest", "nottingham forest"),
+        ("spurs", "tottenham"),
         ("wolverhampton wanderers", "wolves"),
         ("brighton and hove albion", "brighton"),
+        ("brighton hove albion", "brighton"),
         ("west ham united", "west ham"),
         ("newcastle united", "newcastle"),
         ("leicester city", "leicester"),
         ("leeds united", "leeds"),
         ("crystal palace", "crystal palace"),
+        ("afc bournemouth", "bournemouth"),
+        ("hull city", "hull"),
+        ("ipswich town", "ipswich"),
+        ("coventry city", "coventry"),
+        ("manchester city", "man city"),
         ("rb leipzig", "leipzig"),
         ("bayer 04 leverkusen", "leverkusen"),
         ("bayer leverkusen", "leverkusen"),
@@ -823,45 +864,7 @@ def add_manual(matches: list[dict]) -> list[dict]:
         "tieId": None,
         "kickoffSource": "The FA：2026-08-16 15:00 BST",
     }
-    trophee = {
-        "id": "manual-trophee-champions-2026",
-        "kickoff": "2026-08-16T12:45:00Z",
-        "competitionSlug": "fra.trophee",
-        "competitionZh": "法国超级杯",
-        "competitionEn": "Trophée des Champions",
-        "kind": "super-cup",
-        "stage": "final",
-        "knockoutTie": False,
-        "decided": False,
-        "home": {"espnId": None, "code": None, "en": "Lens", "zh": "朗斯", "goals": 1, "pens": None},
-        "away": {"espnId": "160", "code": "PSG", "en": "Paris Saint-Germain", "zh": "巴黎", "goals": 0, "pens": None},
-        "homeWinner": True,
-        "awayWinner": False,
-        "homeReds": 1,
-        "awayReds": 1,
-        "redsStatus": "recorded",
-        "redsNote": "BBC 赛报：朗斯 Kyllian Antonio 39' 红牌，巴黎替补 Nuno Mendes 86' 红牌。",
-        "wentToExtraTime": False,
-        "decidedByPenalties": False,
-        "homeGoalsReg": 1,
-        "awayGoalsReg": 0,
-        "homeGoalsEt": 0,
-        "awayGoalsEt": 0,
-        "regulationKnown": True,
-        "statusName": "STATUS_FULL_TIME",
-        "scoreSource": "https://www.bbc.com/sport/football/live/cmn8nd8w130xt",
-        "scoreSourceName": "BBC Sport",
-        "extraSources": [
-            "https://www.rclens.fr/fr/rclens-parissg-trophee-des-champions-compte-rendu-20260816",
-            "https://apnews.com/article/lens-psg-thauvin-french-super-cup-1c5ca43afe6232b50f2c031bf12342cf",
-            "https://www.psg.fr/en/matches/mens-football/20262027/lens-vs-paris-2026-08-16",
-        ],
-        "tieId": None,
-        "kickoffSource": "UEFA/FIFA 赛程页标注当地 14:45（2026-08-16，法国夏令时 UTC+2）",
-    }
-    # 14:45 CEST = 12:45 UTC. Only keep if we are confident. The FIFA mirror said 14:45 on 16 Aug.
-    # Confirm later against Polymarket startTime and correct if that source disagrees by marking a note.
-    for extra in (shield, trophee):
+    for extra in (shield,):
         key = (extra["competitionEn"], extra["home"]["code"], extra["away"]["code"], extra["kickoff"][:10])
         if key not in have:
             matches.append(extra)
@@ -876,7 +879,7 @@ def load_polymarket_events() -> list[dict]:
         sport = row.get("sport")
         if sport and row.get("series"):
             series[sport] = str(row["series"])
-    wanted = sorted({c["pm"] for c in COMPS} | {"ecs", "frtc"})
+    wanted = sorted({c["pm"] for c in COMPS} | {"ecs"})
     events = []
     for code in wanted:
         sid = series.get(code)
@@ -967,7 +970,6 @@ def pm_outcome(ev: dict) -> dict | None:
 
 PM_BY_SLUG = {c["slug"]: c["pm"] for c in COMPS}
 PM_BY_SLUG["eng.community_shield"] = "ecs"
-PM_BY_SLUG["fra.trophee"] = "frtc"
 _TEAM_TABLES: dict[str, list] = {}
 
 
@@ -1035,7 +1037,16 @@ def search_polymarket(match: dict) -> dict | None:
         "Bayern Munich": ["Bayern Munchen", "FC Bayern Munchen"],
         "Borussia Dortmund": ["Dortmund"],
         "Manchester United": ["Man United", "Man Utd"],
+        "Manchester City": ["Man City"],
         "Tottenham Hotspur": ["Tottenham", "Spurs"],
+        "Brighton & Hove Albion": ["Brighton", "Brighton and Hove Albion"],
+        "AFC Bournemouth": ["Bournemouth"],
+        "Newcastle United": ["Newcastle"],
+        "Nottingham Forest": ["Nott'm Forest", "Nottingham"],
+        "Leeds United": ["Leeds"],
+        "Leicester City": ["Leicester"],
+        "West Ham United": ["West Ham"],
+        "Wolverhampton Wanderers": ["Wolves", "Wolverhampton"],
     }
     home_alts = [match["home"]["en"], *aliases.get(match["home"]["en"], [])]
     away_alts = [match["away"]["en"], *aliases.get(match["away"]["en"], [])]
@@ -1226,6 +1237,20 @@ KALSHI_TEAM_ALIASES = {
     "bayern munich": ["bayern", "bayern munich", "bmu"],
     "borussia dortmund": ["dortmund", "bvb"],
     "paris saint germain": ["paris saint germain", "psg", "paris"],
+    "afc bournemouth": ["bournemouth", "bou"],
+    "aston villa": ["aston villa", "villa", "avl"],
+    "brentford": ["brentford", "bre"],
+    "brighton hove albion": ["brighton", "brighton and hove albion", "bha"],
+    "coventry city": ["coventry", "cov"],
+    "crystal palace": ["crystal palace", "palace", "cry"],
+    "everton": ["everton", "eve"],
+    "fulham": ["fulham", "ful"],
+    "hull city": ["hull", "hull city", "hul"],
+    "ipswich town": ["ipswich", "ips"],
+    "leeds united": ["leeds", "lee"],
+    "newcastle united": ["newcastle", "new"],
+    "nottingham forest": ["nottingham forest", "nottingham", "forest", "nfo"],
+    "sunderland": ["sunderland", "sun"],
 }
 
 
@@ -1519,18 +1544,36 @@ def american_implied(ml: float) -> float | None:
 
 
 def verify_premier_league(matches: list[dict]) -> dict:
-    """Sky Sports table dated 6 December 2026, 14 matches each.
+    """Premier League table dated 6 December 2026, 14 matches for each of the 20 clubs.
 
     Later finished Premier League matches stay in the index. They must not fail
     this check, or a daily run would stop the first weekend after 6 December.
     """
+    # Premier League table after matches played on 6 December 2026. Every club
+    # had 14 league games. Wikipedia cites the Premier League; ESPN's table
+    # shows the same 14-game records. The six clubs already tracked by the
+    # previous index also match that day's Sky Sports table.
     expected = {
         "ARS": {"w": 9, "d": 4, "l": 1, "gf": 21, "ga": 11, "pts": 31},
         "MCI": {"w": 8, "d": 3, "l": 3, "gf": 27, "ga": 17, "pts": 27},
         "LIV": {"w": 7, "d": 4, "l": 3, "gf": 21, "ga": 15, "pts": 25},
+        "BHA": {"w": 7, "d": 3, "l": 4, "gf": 26, "ga": 10, "pts": 24},
+        "LEE": {"w": 6, "d": 5, "l": 3, "gf": 19, "ga": 12, "pts": 23},
+        "BRE": {"w": 5, "d": 7, "l": 2, "gf": 26, "ga": 13, "pts": 22},
         "CHE": {"w": 7, "d": 1, "l": 6, "gf": 27, "ga": 24, "pts": 22},
+        "BOU": {"w": 6, "d": 4, "l": 4, "gf": 20, "ga": 17, "pts": 22},
+        "HUL": {"w": 5, "d": 6, "l": 3, "gf": 19, "ga": 14, "pts": 21},
         "TOT": {"w": 5, "d": 5, "l": 4, "gf": 16, "ga": 13, "pts": 20},
+        "AVL": {"w": 4, "d": 7, "l": 3, "gf": 21, "ga": 23, "pts": 19},
+        "NEW": {"w": 5, "d": 4, "l": 5, "gf": 18, "ga": 20, "pts": 19},
+        "EVE": {"w": 4, "d": 6, "l": 4, "gf": 16, "ga": 19, "pts": 18},
+        "COV": {"w": 5, "d": 0, "l": 9, "gf": 16, "ga": 27, "pts": 15},
+        "NFO": {"w": 3, "d": 5, "l": 6, "gf": 13, "ga": 18, "pts": 14},
+        "FUL": {"w": 2, "d": 7, "l": 5, "gf": 15, "ga": 18, "pts": 13},
+        "IPS": {"w": 3, "d": 3, "l": 8, "gf": 18, "ga": 28, "pts": 12},
+        "SUN": {"w": 3, "d": 3, "l": 8, "gf": 10, "ga": 21, "pts": 12},
         "MUN": {"w": 2, "d": 5, "l": 7, "gf": 18, "ga": 30, "pts": 11},
+        "CRY": {"w": 2, "d": 2, "l": 10, "gf": 18, "ga": 35, "pts": 8},
     }
     actual = {k: {"w": 0, "d": 0, "l": 0, "gf": 0, "ga": 0, "pts": 0, "mp": 0} for k in expected}
     later_ids = []
@@ -1571,12 +1614,19 @@ def verify_premier_league(matches: list[dict]) -> dict:
         "actual": actual,
         "laterMatches": len(later_ids),
         "laterMatchIds": later_ids,
-        "expectedSource": "https://www.skysports.com/football/manchester-united-vs-nottingham-forest/table/531496",
+        "expectedSource": "https://en.wikipedia.org/wiki/2026%E2%80%9327_Premier_League",
+        "expectedSources": [
+            "https://en.wikipedia.org/wiki/2026%E2%80%9327_Premier_League",
+            "https://www.espn.co.uk/football/standings/_/league/eng.1",
+            "https://www.skysports.com/football/manchester-united-vs-nottingham-forest/table/531496",
+        ],
         "expectedAsOf": "2026-12-06",
         "note": (
-            "Checksum is the Sky Sports Premier League table dated 6 December 2026, "
-            "for kickoffs before 2026-12-07T00:00:00Z. Later finished league matches "
-            "stay in the index and do not fail this check."
+            "Checksum is the Premier League table after matches played on 6 December 2026, "
+            "for kickoffs before 2026-12-07T00:00:00Z. Wikipedia cites the Premier League "
+            "and lists every club on 14 games; ESPN shows the same records. The previous "
+            "index's six clubs also match that day's Sky Sports table. Later finished "
+            "league matches stay in the index and do not fail this check."
         ),
     }
 
@@ -1618,6 +1668,41 @@ def reuse_audited_matches(fresh: list[dict], previous: list[dict]) -> list[dict]
             print("score changed", match["id"], "keeping the previous pre-match price")
         out.append(match)
     return out
+
+
+def borrow_donor_prices(matches: list[dict]) -> None:
+    """Copy audited pre-match prices onto a fresh collection when the score is unchanged.
+
+    PRICE_DONOR points at an older matches file. It is a one-off bridge for prices
+    that were already checked, not a second source of scores. A missing file does
+    nothing. Later runs keep prices through reuse_audited_matches.
+    """
+    raw = os.environ.get("PRICE_DONOR")
+    if not raw:
+        return
+    path = Path(raw)
+    if not path.exists():
+        print("PRICE_DONOR missing", path)
+        return
+    try:
+        donor = json.loads(path.read_text())
+    except json.JSONDecodeError as err:
+        print("PRICE_DONOR unreadable", err)
+        return
+    prev = {str(m["id"]): m for m in donor.get("matches") or []}
+    borrowed = 0
+    for match in matches:
+        old = prev.get(str(match["id"]))
+        if not old or not same_result(old, match):
+            continue
+        if (old.get("expectation") or {}).get("status") == "ok" and (match.get("expectation") or {}).get("status") != "ok":
+            match["expectation"] = old["expectation"]
+            borrowed += 1
+        if old.get("redsStatus") == "recorded" and match.get("redsStatus") != "recorded":
+            for key in ("homeReds", "awayReds", "redsStatus", "redsNote"):
+                if key in old:
+                    match[key] = old[key]
+    print("borrowed pre-match prices", borrowed)
 
 
 def load_previous() -> dict | None:
@@ -1687,6 +1772,7 @@ def main() -> None:
         )
     matches = reuse_audited_matches(matches, previous_matches)
     matches.sort(key=lambda m: (m["kickoff"], m["id"]))
+    borrow_donor_prices(matches)
     attach_prices(matches)
     attach_kalshi_fallback(matches)
     check = verify_premier_league(matches)
@@ -1714,13 +1800,14 @@ def main() -> None:
         "collectedAt": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "teams": [{"id": k, **v} for k, v in TEAMS.items()],
         "rulesNotes": [
-            "Friendlies are excluded. Domestic league, domestic cups (including one-match super cups) and UEFA competitions are included.",
+            "pe index constituents are the 20 Premier League clubs of 2026-27. Friendlies are excluded. Domestic league, domestic cups (including the Community Shield) and UEFA competitions are included.",
             "Penalty shootout goals are not counted. Extra-time goals are counted in the performance index.",
             "Knockout advance/eliminate points apply only to domestic cups that still have a later round. Super-cup finals and the UEFA league phase do not.",
             "Season-end awards are implemented in scripts/compute_indices.py and are not applied in this snapshot.",
             "Red cards left null were not on the source event list. They are not treated as zero.",
             "Expectation prices are Polymarket pre-kickoff prints when a market exists. Otherwise Kalshi pre-kickoff three-way YES prices normalized by their sum. Otherwise missing, and the expectation index does not move.",
             "Only full-time matches kicked off before the collection cutoff are included. Live and unplayed matches are excluded.",
+            "The equal-weight basket divisor is 20. A future constituent change uses Divisor_new = Divisor_old × MV_after / MV_before.",
         ],
         "verification": check,
         "summary": {

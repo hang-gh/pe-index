@@ -53,9 +53,28 @@ def test_awards_are_implemented_and_optional():
 
 
 def test_basket_identity():
-    # Equal weight, unchanged teams, basket stays 1000.
-    base = 1000 * sum(7500 / 7500 for _ in range(15)) / 15
+    # Equal weight, unchanged teams, basket stays 1000. Divisor is the constituent count.
+    from compute_indices import N_TEAMS
+    base = 1000 * sum(PERF_BASE / PERF_BASE for _ in range(N_TEAMS)) / N_TEAMS
+    assert N_TEAMS == 20
     assert base == 1000
+
+
+def test_constituents_are_the_2026_27_premier_league():
+    import collect_matches
+    from compute_indices import N_TEAMS
+
+    assert set(collect_matches.TEAMS) == {
+        "ARS", "AVL", "BOU", "BRE", "BHA", "CHE", "COV", "CRY", "EVE", "FUL",
+        "HUL", "IPS", "LEE", "LIV", "MCI", "MUN", "NEW", "NFO", "SUN", "TOT",
+    }
+    assert N_TEAMS == len(collect_matches.TEAMS) == 20
+    slugs = {c["slug"] for c in collect_matches.COMPS}
+    assert slugs == {
+        "eng.1", "uefa.champions", "uefa.europa", "uefa.europa.conf",
+        "eng.fa", "eng.league_cup", "uefa.super_cup",
+    }
+    assert all(c["teams"] == list(collect_matches.TEAMS) for c in collect_matches.COMPS)
 
 
 def test_cutoff_skips_live_and_future_matches():
@@ -82,7 +101,7 @@ def test_later_premier_league_matches_do_not_fail_checksum():
     payload = json.loads((Path(__file__).resolve().parents[1] / "data" / "matches.json").read_text())
     base = collect_matches.verify_premier_league(payload["matches"])
     assert base["ok"]
-    assert base["laterMatches"] == 0
+    before = base["actual"]["MCI"]["mp"]
     extra = {
         "id": "test-later-pl",
         "kickoff": "2026-12-12T17:30:00Z",
@@ -92,8 +111,8 @@ def test_later_premier_league_matches_do_not_fail_checksum():
     }
     later = collect_matches.verify_premier_league(payload["matches"] + [extra])
     assert later["ok"]
-    assert later["laterMatches"] == 1
-    assert later["actual"]["MCI"]["mp"] == 14
+    assert later["laterMatches"] == base["laterMatches"] + 1
+    assert later["actual"]["MCI"]["mp"] == before
     broken = copy.deepcopy(payload["matches"])
     for match in broken:
         if match.get("competitionSlug") == "eng.1" and match["home"].get("code") == "ARS":
@@ -149,6 +168,7 @@ if __name__ == "__main__":
     test_expectation_example()
     test_awards_are_implemented_and_optional()
     test_basket_identity()
+    test_constituents_are_the_2026_27_premier_league()
     test_cutoff_skips_live_and_future_matches()
     test_later_premier_league_matches_do_not_fail_checksum()
     test_publish_keeps_last_good_matches_and_prices()
