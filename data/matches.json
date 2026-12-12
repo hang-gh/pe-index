@@ -1,11 +1,11 @@
 {
   "season": "2026-27",
   "asOf": "2026-12-13",
-  "asOfTime": "2026-12-13 00:39",
+  "asOfTime": "2026-12-13 00:54",
   "timezone": "Asia/Shanghai",
-  "cutoffAt": "2026-12-12T16:39:45Z",
-  "cutoff": "Matches with a full-time result and kickoff before 2026-12-12T16:39:45Z (2026-12-13 00:39 Asia/Shanghai). Live and unplayed matches are excluded.",
-  "collectedAt": "2026-12-12T16:40:26Z",
+  "cutoffAt": "2026-12-12T16:54:25Z",
+  "cutoff": "Matches with a full-time result and kickoff before 2026-12-12T16:54:25Z (2026-12-13 00:54 Asia/Shanghai). Live and unplayed matches are excluded.",
+  "collectedAt": "2026-12-12T16:54:30Z",
   "teams": [
     {
       "id": "ARS",
@@ -322,8 +322,11 @@
         "mp": 14
       }
     },
-    "laterMatches": 0,
-    "laterMatchIds": [],
+    "laterMatches": 2,
+    "laterMatchIds": [
+      "401878743",
+      "401878744"
+    ],
     "expectedSource": "https://en.wikipedia.org/wiki/2026%E2%80%9327_Premier_League",
     "expectedSources": [
       "https://en.wikipedia.org/wiki/2026%E2%80%9327_Premier_League",
@@ -334,11 +337,11 @@
     "note": "Checksum is the Premier League table after matches played on 6 December 2026, for kickoffs before 2026-12-07T00:00:00Z. Wikipedia cites the Premier League and lists every club on 14 games; ESPN shows the same records. The previous index's six clubs also match that day's Sky Sports table. Later finished league matches stay in the index and do not fail this check."
   },
   "summary": {
-    "matches": 225,
+    "matches": 227,
     "byCompetition": {
       "欧洲超级杯": 1,
       "社区盾": 1,
-      "英超": 140,
+      "英超": 142,
       "联赛杯": 30,
       "欧冠": 30,
       "欧联": 18,
@@ -347,7 +350,7 @@
     "redsMissing": 0,
     "expectationMissing": 0,
     "expectationBySource": {
-      "polymarket": 220,
+      "polymarket": 222,
       "kalshi": 5
     }
   },
@@ -15924,6 +15927,144 @@
         "scopeNote": "胜平负市场价格按常规时间（含补时、不含加时和点球）结算；页面描述未单独改写时沿用这一足球三项盘惯例。",
         "titleHome": "Brighton & Hove Albion FC",
         "titleAway": "AS Monaco FC",
+        "venueAligned": true
+      }
+    },
+    {
+      "id": "401878743",
+      "kickoff": "2026-12-12T15:00:00Z",
+      "competitionSlug": "eng.1",
+      "competitionZh": "英超",
+      "competitionEn": "Premier League",
+      "kind": "league",
+      "stage": "league",
+      "knockoutTie": false,
+      "decided": false,
+      "home": {
+        "espnId": "364",
+        "code": "LIV",
+        "en": "Liverpool",
+        "zh": "利物浦",
+        "goals": 0,
+        "pens": null
+      },
+      "away": {
+        "espnId": "357",
+        "code": "LEE",
+        "en": "Leeds United",
+        "zh": "利兹联",
+        "goals": 0,
+        "pens": null
+      },
+      "homeWinner": false,
+      "awayWinner": false,
+      "homeReds": 0,
+      "awayReds": 0,
+      "redsStatus": "recorded",
+      "redsNote": null,
+      "wentToExtraTime": false,
+      "decidedByPenalties": false,
+      "homeGoalsReg": 0,
+      "awayGoalsReg": 0,
+      "homeGoalsEt": 0,
+      "awayGoalsEt": 0,
+      "regulationKnown": true,
+      "statusName": "STATUS_FULL_TIME",
+      "scoreSource": "https://www.espn.com/soccer/match/_/gameId/401878743",
+      "scoreSourceName": "ESPN",
+      "tieId": null,
+      "expectation": {
+        "status": "ok",
+        "source": "polymarket",
+        "sourceLabel": "Polymarket 开赛前最后一口价（价格历史 as_of 开球前 1 秒）",
+        "slug": "epl-liv-lee-2026-12-12",
+        "eventUrl": "https://polymarket.com/event/epl-liv-lee-2026-12-12",
+        "description": "In the upcoming Premier League game between Liverpool FC and Leeds United FC, originally scheduled for Saturday, December 12, 2026 at 10:00 AM ET (as of creation of the first market related to the event):",
+        "questions": {
+          "home": "Will Liverpool FC win on 2026-12-12?",
+          "draw": "Will Liverpool FC vs. Leeds United FC end in a draw?",
+          "away": "Will Leeds United FC win on 2026-12-12?"
+        },
+        "pricedAt": "2026-12-12T14:59:59Z",
+        "rawHome": 0.495,
+        "rawDraw": 0.255,
+        "rawAway": 0.255,
+        "pHome": 0.49253731343283585,
+        "pDraw": 0.2537313432835821,
+        "pAway": 0.2537313432835821,
+        "scope": "regulation",
+        "scopeNote": "胜平负市场价格按常规时间（含补时、不含加时和点球）结算；页面描述未单独改写时沿用这一足球三项盘惯例。",
+        "titleHome": "Liverpool FC",
+        "titleAway": "Leeds United FC",
+        "venueAligned": true
+      }
+    },
+    {
+      "id": "401878744",
+      "kickoff": "2026-12-12T15:00:00Z",
+      "competitionSlug": "eng.1",
+      "competitionZh": "英超",
+      "competitionEn": "Premier League",
+      "kind": "league",
+      "stage": "league",
+      "knockoutTie": false,
+      "decided": false,
+      "home": {
+        "espnId": "373",
+        "code": "IPS",
+        "en": "Ipswich Town",
+        "zh": "伊普斯维奇",
+        "goals": 0,
+        "pens": null
+      },
+      "away": {
+        "espnId": "361",
+        "code": "NEW",
+        "en": "Newcastle United",
+        "zh": "纽卡斯尔",
+        "goals": 3,
+        "pens": null
+      },
+      "homeWinner": false,
+      "awayWinner": true,
+      "homeReds": 0,
+      "awayReds": 0,
+      "redsStatus": "recorded",
+      "redsNote": null,
+      "wentToExtraTime": false,
+      "decidedByPenalties": false,
+      "homeGoalsReg": 0,
+      "awayGoalsReg": 3,
+      "homeGoalsEt": 0,
+      "awayGoalsEt": 0,
+      "regulationKnown": true,
+      "statusName": "STATUS_FULL_TIME",
+      "scoreSource": "https://www.espn.com/soccer/match/_/gameId/401878744",
+      "scoreSourceName": "ESPN",
+      "tieId": null,
+      "expectation": {
+        "status": "ok",
+        "source": "polymarket",
+        "sourceLabel": "Polymarket 开赛前最后一口价（价格历史 as_of 开球前 1 秒）",
+        "slug": "epl-ips-new-2026-12-12",
+        "eventUrl": "https://polymarket.com/event/epl-ips-new-2026-12-12",
+        "description": "In the upcoming Premier League game between Ipswich Town FC and Newcastle United FC, originally scheduled for Saturday, December 12, 2026 at 10:00 AM ET (as of creation of the first market related to the event):",
+        "questions": {
+          "home": "Will Ipswich Town FC win on 2026-12-12?",
+          "draw": "Will Ipswich Town FC vs. Newcastle United FC end in a draw?",
+          "away": "Will Newcastle United FC win on 2026-12-12?"
+        },
+        "pricedAt": "2026-12-12T14:59:59Z",
+        "rawHome": 0.255,
+        "rawDraw": 0.265,
+        "rawAway": 0.485,
+        "pHome": 0.2537313432835821,
+        "pDraw": 0.263681592039801,
+        "pAway": 0.48258706467661694,
+        "scope": "regulation",
+        "scopeNote": "胜平负市场价格按常规时间（含补时、不含加时和点球）结算；页面描述未单独改写时沿用这一足球三项盘惯例。",
+        "titleHome": "Ipswich Town FC",
+        "titleAway": "Newcastle United FC",
         "venueAligned": true
       }
     }
