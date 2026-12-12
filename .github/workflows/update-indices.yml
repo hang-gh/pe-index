@@ -1,4 +1,4 @@
-name: Daily index update
+name: Daily pe index update
 
 on:
   schedule:
@@ -22,7 +22,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: soccer-index-daily
+  group: pe-index-daily
   cancel-in-progress: false
 
 jobs:
@@ -58,5 +58,5 @@ jobs:
             exit 0
           fi
           stamp=$(python3 -c "import json; print(json.load(open('data/matches.json'))['asOfTime'])")
-          git commit -m "Update club indices through ${stamp} Beijing"
+          git commit -m "Update pe index through ${stamp} Beijing"
           git push origin HEAD:main

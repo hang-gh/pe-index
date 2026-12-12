@@ -115,6 +115,7 @@
   function renderHome() {
     const perf = data.baskets.performance;
     const exp = data.baskets.expectation;
+    const n = (data.divisor && data.divisor.value) || data.constituents || (data.teams || []).length;
     const later = Number((data.verification || {}).laterMatches || 0);
     const laterText = later > 0
       ? `此后已结束的英超比赛另有 ${later} 场，已经计入指数。`
@@ -123,17 +124,17 @@
     app.innerHTML = `
       <section class="baskets">
         <article class="basket">
-          <p>表现综合指数 · 等权 15 队 · 基数 1,000</p>
+          <p>表现综合指数 · 等权 ${n} 队 · 基数 1,000</p>
           <strong>${fmt(perf.current, 2)}</strong>
           ${lineChart(perf.history, (p) => p.value, "#0c6b45")}
         </article>
         <article class="basket">
-          <p>预期综合指数 · 等权 15 队 · 基数 1,000</p>
+          <p>预期综合指数 · 等权 ${n} 队 · 基数 1,000</p>
           <strong>${fmt(exp.current, 2)}</strong>
           ${lineChart(exp.history, (p) => p.value, "#8d6b2f")}
         </article>
       </section>
-      <p class="muted">两条综合指数都从赛季初的 1,000 起步。表现指数跟踪进球、结果和红牌；预期指数跟踪实际积分相对开赛前概率的偏差。成分股固定为这 15 队，除数是 15。</p>
+      <p class="muted">两条综合指数都从赛季初的 1,000 起步。表现指数跟踪进球、结果和红牌；预期指数跟踪实际积分相对开赛前概率的偏差。成分股是 2026-27 赛季的 ${n} 支英超球队，除数是 ${n}。以后换队用新除数 = 旧除数 × 换后市值 / 换前市值，换人本身不推动指数。</p>
       <div class="row-actions">
         <button type="button" data-sort="performance" aria-pressed="true">按表现指数</button>
         <button type="button" data-sort="expectation" aria-pressed="false">按预期指数</button>
@@ -142,7 +143,7 @@
       <section class="panel">
         <h2>数据说明</h2>
         <p>赛季 ${data.season || "2026-27"}，只计入已经踢完、并且开球早于采集时点的正式比赛。这一期截止北京时间 ${dataAsOfText()}。友谊赛不算。进行中和尚未开赛的比赛不计入。采集时间 ${data.collectedAt || "—"}（UTC）。</p>
-        <p>英超 6 队在 2026-12-07 00:00 UTC 之前的联赛胜平负和进失球，已与 Sky Sports 2026-12-06 积分榜核对一致。${laterText}红牌来自 ESPN 事件表；社区盾和法国超级杯的红牌分别来自 Sky 与 BBC。</p>
+        <p>20 支英超球队在 2026-12-07 00:00 UTC 之前的联赛胜平负和进失球，已与 2026-12-06 的英超积分榜核对一致，当时每队 14 场。${laterText}红牌来自 ESPN 事件表；社区盾的红牌来自 Sky Sports。</p>
         <p id="quality-note"></p>
         <ul class="quality" id="quality"></ul>
       </section>`;
@@ -191,7 +192,7 @@
       app.innerHTML = `<p>没有这支球队。<a href="index.html">返回排行</a></p>`;
       return;
     }
-    document.title = `${team.nameZh} ${team.nameEn} · 俱乐部指数`;
+    document.title = `${team.nameZh} ${team.nameEn} · pe index`;
     const rec = team.resultRecord;
     const matches = team.matches.slice().reverse();
     app.innerHTML = `

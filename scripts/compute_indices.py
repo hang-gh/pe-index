@@ -19,7 +19,10 @@ OUT_JS = ROOT / "data" / "indices.js"
 
 PERF_BASE = 7500
 EXP_BASE = Decimal("1000")
-N_TEAMS = 15
+# Equal-weight divisor. pe index starts with the 20 Premier League clubs.
+# A later constituent change must use Divisor_new = Divisor_old × MV_after / MV_before
+# so the change itself does not move the basket.
+N_TEAMS = 20
 
 AWARD_POINTS = {
     "domestic_cup": 80,
@@ -122,6 +125,8 @@ def actual_points(gf: int, ga: int) -> int:
 
 def compute(payload: dict, awards: list[dict] | None = None) -> dict:
     awards = awards or []
+    if len(payload["teams"]) != N_TEAMS:
+        raise SystemExit(f"constituents {len(payload['teams'])} != divisor {N_TEAMS}")
     matches = sorted(payload["matches"], key=lambda m: (m["kickoff"], m["id"]))
     winners = deciding_winners(matches)
     teams = {}
@@ -352,14 +357,14 @@ def compute(payload: dict, awards: list[dict] | None = None) -> dict:
         "constituents": N_TEAMS,
         "divisor": {
             "value": N_TEAMS,
-            "note": "v1 固定 15 支球队。以后如果更换成分股，用 Divisor_new = Divisor_old × MV_after / MV_before，避免换人本身推动指数。",
+            "note": "成分股是 2026-27 赛季的 20 支英超球队，除数是 20。以后如果更换成分股，用 Divisor_new = Divisor_old × MV_after / MV_before，避免换人本身推动指数。",
         },
         "awards": {
             "applied": applied,
             "table": AWARD_POINTS,
             "note": (
-                f"赛季末奖罚已经写在计算脚本里。截至 {payload.get('asOf')}，联赛、欧冠和主要国内杯赛都还没结束，所以这一期不加冠军、资格或降级分。"
-                "社区盾、德国超级杯、法国超级杯和欧洲超级杯已经赛完，只计入当场比赛分，不另加冠军奖金。"
+                f"赛季末奖罚已经写在计算脚本里。截至 {payload.get('asOf')}，英超、欧冠、欧联、欧协联、足总杯和联赛杯都还没结束，所以这一期不加冠军、资格或降级分。"
+                "社区盾和欧洲超级杯只计入当场比赛分，不另加冠军奖金，也不记晋级分。"
             ),
         },
         "verification": payload.get("verification"),
