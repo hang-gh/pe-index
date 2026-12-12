@@ -10,6 +10,13 @@ on:
     # same night's late games.
     - cron: "0 2 * * *"
   workflow_dispatch:
+  # A push that edits this file also runs the update. workflow_dispatch is the
+  # manual button; this path is what starts a run when the dispatch API is
+  # unavailable. Data commits do not match the path, so they do not loop.
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/update-indices.yml"
 
 permissions:
   contents: write
