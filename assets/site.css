@@ -10,6 +10,8 @@
   --amber: #8a5a12;
   --amber-bg: #f3e2c4;
   --gold: #8d6b2f;
+  --k-up: #d6453d;
+  --k-down: #0c6b45;
   --shadow: 0 1px 0 rgba(27, 25, 20, 0.06);
   color-scheme: light;
 }
@@ -136,9 +138,24 @@ table.board td {
 }
 table.board tr:hover td { background: rgba(12, 107, 69, 0.05); }
 table.board a { text-decoration: none; }
-.club { display: flex; flex-direction: column; line-height: 1.2; }
-.club b { font-size: 16px; }
-.club span { color: var(--ink-soft); font-size: 12px; }
+.club-line { display: flex; align-items: center; justify-content: flex-start; gap: 10px; }
+.club { display: flex; flex-direction: column; line-height: 1.2; flex: none; }
+.club b { font-size: 16px; white-space: nowrap; }
+.club span { color: var(--ink-soft); font-size: 12px; white-space: nowrap; }
+.kline-entry {
+  flex: none;
+  white-space: nowrap;
+  text-decoration: none;
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  border: 1px solid var(--k-up);
+  color: var(--k-up);
+  border-radius: 999px;
+  padding: 2px 8px;
+  line-height: 1.45;
+}
+.kline-entry:visited { color: var(--k-up); }
+.kline-entry:hover { background: var(--k-up); color: #fffaf2; }
 .up { color: var(--green); }
 .down { color: var(--red); }
 .flat { color: var(--ink-soft); }
@@ -151,8 +168,73 @@ table.board a { text-decoration: none; }
   font-size: 12px;
 }
 
-.chart-card { margin-top: 16px; }
-.chart-card svg { width: 100%; height: 260px; }
+.kline-card { scroll-margin-top: 16px; }
+.kline-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  margin-bottom: 8px;
+}
+.kline-head h2 { margin: 0; }
+.kline-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
+.kline-controls .row-actions { margin: 0; }
+.k-legend { display: flex; gap: 12px; margin: 0; font-size: 13px; color: var(--ink-soft); }
+.k-swatch { display: inline-block; width: 10px; height: 10px; margin-right: 4px; vertical-align: -1px; }
+.k-swatch.up { background: var(--k-up); }
+.k-swatch.down { background: var(--k-down); }
+.kline-quote { margin: 2px 0 8px; }
+.kline-quote-main {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  align-items: baseline;
+  font-variant-numeric: tabular-nums;
+}
+.kline-quote-main b {
+  font-family: "Iowan Old Style", Palatino, "Songti SC", serif;
+  font-size: 22px;
+  font-weight: 600;
+}
+.kline-date { font-variant-numeric: tabular-nums; }
+.kline-change { font-variant-numeric: tabular-nums; font-weight: 600; }
+.kline-tag {
+  background: var(--ink);
+  color: var(--paper);
+  border-radius: 999px;
+  padding: 0 7px;
+  font-size: 12px;
+  letter-spacing: 0.04em;
+}
+.kline-quote-sub { font-size: 13px; margin-top: 2px; }
+.kline-count { margin: 8px 0; font-size: 13px; }
+.kline-scroll { overflow-x: auto; }
+.kline-note { margin: 12px 0 0; font-size: 13px; }
+.kline-card svg { width: 100%; height: auto; display: block; cursor: crosshair; }
+.kline-card svg text {
+  font-family: "Avenir Next", "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+}
+.kline-card svg g.is-hot .shade { fill: rgba(27, 25, 20, 0.05); }
+.k-up { color: var(--k-up); }
+.k-down { color: var(--k-down); }
+.k-flat { color: var(--ink-soft); }
+.kline-table {
+  width: max-content;
+  min-width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+  font-size: 14px;
+}
+.kline-table th, .kline-table td {
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--line);
+  text-align: right;
+  white-space: nowrap;
+}
+.kline-table th:first-child, .kline-table td:first-child,
+.kline-table th:last-child, .kline-table td:last-child { text-align: left; }
+.kline-table th { font-size: 12px; color: var(--ink-soft); font-weight: 600; }
 .legend { display: flex; gap: 16px; font-size: 13px; color: var(--ink-soft); }
 .swatch { display: inline-block; width: 14px; height: 3px; margin-right: 6px; vertical-align: middle; }
 
@@ -209,4 +291,5 @@ footer.colophon {
   .baskets { grid-template-columns: 1fr; }
   table.board { display: block; overflow-x: auto; }
   .basket strong { font-size: 36px; }
+  .kline-card svg { height: 240px; }
 }
