@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>方法论 · 足球俱乐部指数</title>
+  <link rel="stylesheet" href="assets/site.css">
+</head>
+<body data-page="method">
+  <header class="mast">
+    <div>
+      <p class="kicker">规则写在 scripts/compute_indices.py</p>
+      <h1>方法论</h1>
+    </div>
+    <nav>
+      <a href="index.html">排行</a>
+      <a href="methodology.html" aria-current="page">方法论</a>
+    </nav>
+  </header>
+  <main class="method">
+    <p>这一期是 2026-27 赛季，数据截止 <span id="asof">2026-12-12（Asia/Shanghai）</span>。只统计已经踢完、并且开球早于这一天结束的比赛。<span id="method-baskets"></span></p>
+
+    <h2>算哪些比赛</h2>
+    <p>国内联赛、国内杯赛（含社区盾、德国超级杯、法国超级杯这类一场定胜负的超级杯）和欧战。友谊赛不算。进球计常规时间和补时，淘汰赛的加时进球也算。点球大战只决定谁晋级，点球本身不算进球。</p>
+
+    <h2>1. 表现指数</h2>
+    <p>做法靠近 CME 的 NBA 球队指数 FSPI。每支球队每个赛季从 7,500 起步，用官方赛果累加，下个赛季重新开始。</p>
+    <table>
+      <thead><tr><th>项目</th><th>分数</th></tr></thead>
+      <tbody>
+        <tr><td>胜 / 平 / 负</td><td>+20 / 0 / −20</td></tr>
+        <tr><td>每进一球 / 每失一球</td><td>+8 / −8</td></tr>
+        <tr><td>零封 / 没进球</td><td>+6 / −4</td></tr>
+        <tr><td>每张红牌</td><td>−6</td></tr>
+        <tr><td>淘汰赛回合晋级 / 出局</td><td>+15 / −8，每个回合只记一次，不按每条腿重复</td></tr>
+        <tr><td>国内杯赛冠军</td><td>+80</td></tr>
+        <tr><td>欧联或欧协联冠军</td><td>+150</td></tr>
+        <tr><td>联赛冠军</td><td>+200</td></tr>
+        <tr><td>欧冠冠军</td><td>+250</td></tr>
+        <tr><td>获得下赛季欧冠资格</td><td>+60</td></tr>
+        <tr><td>降级</td><td>−80</td></tr>
+      </tbody>
+    </table>
+    <p>例子：3-0 取胜 = +20 +24 +6 = +50。1-0 取胜 = +34。0-2 告负 = −20 −16 −4 = −40。</p>
+    <p>红牌如果这场的来源没有事件表，就记成缺失，不当成 0，表现分里也不扣这 6 分，页面会标出来。截至这一期，用到的比赛都能对上红牌记录。</p>
+    <p>赛季末的冠军、资格和降级，只有赛事真正结束才加。代码里这些分数都在，这一期列表是空的，所以没有加上。社区盾、德国超级杯、法国超级杯和欧洲超级杯虽然已经踢完，但它们是单场决赛，没有“下一轮”，因此不记 +15 晋级分，也不把超级杯冠军当成上表里的国内杯赛冠军或欧冠冠军。</p>
+    <p>欧冠和欧联在 2026 年 12 月还处在联赛阶段，淘汰赛附加赛要到 2027 年 2 月。这些比赛只记胜平负和进球，不记晋级分。国内杯赛在 12 月 12 日之前都还没到决赛，赢下回合记 +15，出局记 −8。</p>
+
+    <h2>2. 预期指数</h2>
+    <p>做法靠近 S&amp;P 的 Kalshi 篮球隐含实力指数。足球有平局，所以用积分而不是只看输赢。取开赛前的胜、平、负价格，去掉抽水后得到 p胜、p平、p负。</p>
+    <p>预期积分 EP = 3 × p胜 + 1 × p平。实际积分是胜 3、平 1、负 0。变动 Δ = 10 ×（实际积分 − EP）。每队从 1,000 起步。</p>
+    <p>例子：赛前 60% / 22% / 18%，EP = 2.02。赢了 +9.8，平了 −10.2，输了 −20.2。</p>
+    <p>这 15 队分属五个联赛，而且有平局，所以不要求它们的概率加总封闭。</p>
+    <p>价格用 Polymarket 开球前最后一笔历史价（查询时点是开球前 1 秒）。胜平负市场按常规时间结算，所以预期指数的实际积分用 90 分钟比分，不加时、不点球。没有 Polymarket 市场时，改用 Kalshi 同一场的胜平负三项 YES 价格，取开球前最后一笔成交（没有成交再用开球前最后一根 1 分钟 K 线收盘价，再没有才用买一卖一中间价），三者之和归一化后得到 p胜、p平、p负，并在那场标明来源与报价时间。Polymarket 和 Kalshi 都没有可用赛前价的场次，预期变动标成缺失，指数不动。</p>
+    <p>15 支球队之间没有“资金池必须为零”的约束。</p>
+
+    <h2>3. 综合指数</h2>
+    <p>等权，赛季初基数 1,000。表现和预期各算一条：</p>
+    <p><code>Basket = 1000 × (1/15) × Σ (Index_i,t / Index_i,0)</code></p>
+    <p>表现那条的 Index_0 是 7,500，预期那条是 1,000。v1 的成分股就这 15 支，除数是 15。以后如果换队，用 <code>Divisor_new = Divisor_old × MV_after / MV_before</code>，换人本身不推动指数。</p>
+
+    <h2>数据和核对</h2>
+    <p>赛果主要来自 ESPN 记分板，逐场链接写在数据里。社区盾的 3-0 来自英格兰足总赛报，红牌 0-0 来自 Sky Sports。法国超级杯朗斯 1-0 巴黎来自 BBC、朗斯官网和巴黎官网，红牌各一张。德国超级杯和欧洲超级杯在 ESPN 上。英超六队的联赛战绩与 Sky Sports 12 月 6 日积分榜一致：阿森纳 31 分，曼城 27，利物浦 25，切尔西 22，热刺 20，曼联 11，都踢了 14 场。</p>
+    <p>切尔西和热刺这个赛季没有欧战，这和 2026 年 5 月的欧战资格公布一致，不是漏采。</p>
+  </main>
+  <footer class="colophon">更新赛果后运行 <code>python3 scripts/collect_matches.py</code>，再运行 <code>python3 scripts/compute_indices.py</code>。</footer>
+  <script src="data/indices.js"></script>
+  <script src="assets/site.js"></script>
+</body>
+</html>

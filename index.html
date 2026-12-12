@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>足球俱乐部指数 2026-27</title>
+  <link rel="stylesheet" href="assets/site.css">
+</head>
+<body data-page="home">
+  <header class="mast">
+    <div>
+      <p class="kicker">2026-27 · 截止 2026-12-12 北京时间</p>
+      <h1>足球俱乐部指数</h1>
+    </div>
+    <nav>
+      <a href="index.html" aria-current="page">排行</a>
+      <a href="methodology.html">方法论</a>
+    </nav>
+  </header>
+  <main id="app"><p>正在读取指数…</p></main>
+  <footer class="colophon">比分和价格都存在仓库的 <code>data/matches.json</code>。指数由 <code>scripts/compute_indices.py</code> 从这些记录重算，页面不另写一套规则。</footer>
+  <script src="data/indices.js"></script>
+  <script src="assets/site.js"></script>
+</body>
+</html>
