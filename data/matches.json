@@ -1,11 +1,11 @@
 {
   "season": "2026-27",
   "asOf": "2026-12-12",
-  "asOfTime": "2026-12-12 23:31",
+  "asOfTime": "2026-12-12 23:46",
   "timezone": "Asia/Shanghai",
-  "cutoffAt": "2026-12-12T15:31:16Z",
-  "cutoff": "Matches with a full-time result and kickoff before 2026-12-12T15:31:16Z (2026-12-12 23:31 Asia/Shanghai). Live and unplayed matches are excluded.",
-  "collectedAt": "2026-12-12T15:31:20Z",
+  "cutoffAt": "2026-12-12T15:46:02Z",
+  "cutoff": "Matches with a full-time result and kickoff before 2026-12-12T15:46:02Z (2026-12-12 23:46 Asia/Shanghai). Live and unplayed matches are excluded.",
+  "collectedAt": "2026-12-12T15:46:08Z",
   "teams": [
     {
       "id": "ARS",
