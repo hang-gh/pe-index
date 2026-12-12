@@ -343,6 +343,8 @@ def compute(payload: dict, awards: list[dict] | None = None) -> dict:
     return {
         "season": payload["season"],
         "asOf": payload["asOf"],
+        "asOfTime": payload.get("asOfTime"),
+        "cutoffAt": payload.get("cutoffAt"),
         "timezone": payload["timezone"],
         "collectedAt": payload.get("collectedAt"),
         "cutoff": payload.get("cutoff"),
@@ -355,7 +357,10 @@ def compute(payload: dict, awards: list[dict] | None = None) -> dict:
         "awards": {
             "applied": applied,
             "table": AWARD_POINTS,
-            "note": "赛季末奖罚已经写在计算脚本里。截至 2026-12-12，联赛、欧冠和主要国内杯赛都还没结束，所以这一期不加冠军、资格或降级分。社区盾、德国超级杯、法国超级杯和欧洲超级杯已经赛完，只计入当场比赛分，不另加冠军奖金。",
+            "note": (
+                f"赛季末奖罚已经写在计算脚本里。截至 {payload.get('asOf')}，联赛、欧冠和主要国内杯赛都还没结束，所以这一期不加冠军、资格或降级分。"
+                "社区盾、德国超级杯、法国超级杯和欧洲超级杯已经赛完，只计入当场比赛分，不另加冠军奖金。"
+            ),
         },
         "verification": payload.get("verification"),
         "summary": payload.get("summary"),

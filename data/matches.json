@@ -1,9 +1,11 @@
 {
   "season": "2026-27",
   "asOf": "2026-12-12",
+  "asOfTime": "2026-12-12 23:31",
   "timezone": "Asia/Shanghai",
-  "cutoff": "Matches with a full-time result and kickoff before 2026-12-12T16:00:00Z (end of 12 Dec in Asia/Shanghai).",
-  "collectedAt": "2026-12-12T10:10:18Z",
+  "cutoffAt": "2026-12-12T15:31:16Z",
+  "cutoff": "Matches with a full-time result and kickoff before 2026-12-12T15:31:16Z (2026-12-12 23:31 Asia/Shanghai). Live and unplayed matches are excluded.",
+  "collectedAt": "2026-12-12T15:31:20Z",
   "teams": [
     {
       "id": "ARS",
@@ -102,7 +104,8 @@
     "Knockout advance/eliminate points apply only to domestic cups that still have a later round. Super-cup finals and the UEFA league phase do not.",
     "Season-end awards are implemented in scripts/compute_indices.py and are not applied in this snapshot.",
     "Red cards left null were not on the source event list. They are not treated as zero.",
-    "Expectation prices are Polymarket pre-kickoff prints when a market exists. Otherwise Kalshi pre-kickoff three-way YES prices normalized by their sum. Otherwise missing, and the expectation index does not move."
+    "Expectation prices are Polymarket pre-kickoff prints when a market exists. Otherwise Kalshi pre-kickoff three-way YES prices normalized by their sum. Otherwise missing, and the expectation index does not move.",
+    "Only full-time matches kicked off before the collection cutoff are included. Live and unplayed matches are excluded."
   ],
   "verification": {
     "ok": true,
@@ -162,8 +165,11 @@
         "mp": 14
       }
     },
+    "laterMatches": 0,
+    "laterMatchIds": [],
     "expectedSource": "https://www.skysports.com/football/manchester-united-vs-nottingham-forest/table/531496",
-    "expectedAsOf": "2026-12-06"
+    "expectedAsOf": "2026-12-06",
+    "note": "Checksum is the Sky Sports Premier League table dated 6 December 2026, for kickoffs before 2026-12-07T00:00:00Z. Later finished league matches stay in the index and do not fail this check."
   },
   "summary": {
     "matches": 282,

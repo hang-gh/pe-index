@@ -58,9 +58,98 @@ def test_basket_identity():
     assert base == 1000
 
 
+def test_cutoff_skips_live_and_future_matches():
+    from datetime import datetime, timezone
+    import collect_matches
+
+    previous = collect_matches.CUTOFF
+    collect_matches.CUTOFF = datetime(2026, 12, 13, 2, 0, tzinfo=timezone.utc)
+    try:
+        kick = datetime(2026, 12, 12, 17, 30, tzinfo=timezone.utc)
+        assert collect_matches.include_finished(kick, True)
+        assert not collect_matches.include_finished(kick, False)
+        assert not collect_matches.include_finished(datetime(2026, 12, 13, 3, 0, tzinfo=timezone.utc), True)
+        assert not collect_matches.include_finished(None, True)
+    finally:
+        collect_matches.CUTOFF = previous
+
+
+def test_later_premier_league_matches_do_not_fail_checksum():
+    import copy
+    import json
+    import collect_matches
+
+    payload = json.loads((Path(__file__).resolve().parents[1] / "data" / "matches.json").read_text())
+    base = collect_matches.verify_premier_league(payload["matches"])
+    assert base["ok"]
+    assert base["laterMatches"] == 0
+    extra = {
+        "id": "test-later-pl",
+        "kickoff": "2026-12-12T17:30:00Z",
+        "competitionSlug": "eng.1",
+        "home": {"code": "MCI", "goals": 2, "pens": None},
+        "away": {"code": "CHE", "goals": 1, "pens": None},
+    }
+    later = collect_matches.verify_premier_league(payload["matches"] + [extra])
+    assert later["ok"]
+    assert later["laterMatches"] == 1
+    assert later["actual"]["MCI"]["mp"] == 14
+    broken = copy.deepcopy(payload["matches"])
+    for match in broken:
+        if match.get("competitionSlug") == "eng.1" and match["home"].get("code") == "ARS":
+            match["home"]["goals"] = int(match["home"]["goals"]) + 5
+            break
+    assert collect_matches.verify_premier_league(broken)["ok"] is False
+
+
+def test_publish_keeps_last_good_matches_and_prices():
+    import collect_matches
+
+    previous = [{
+        "id": "1",
+        "home": {"goals": 1, "pens": None},
+        "away": {"goals": 0, "pens": None},
+        "expectation": {"status": "ok", "source": "polymarket", "pHome": 0.5},
+        "redsStatus": "recorded",
+        "homeReds": 0,
+        "awayReds": 1,
+    }]
+    fresh = [{
+        "id": "1",
+        "home": {"goals": 1, "pens": None},
+        "away": {"goals": 0, "pens": None},
+        "expectation": {"status": "missing"},
+        "redsStatus": "missing",
+    }, {
+        "id": "2",
+        "home": {"goals": 2, "pens": None},
+        "away": {"goals": 2, "pens": None},
+    }]
+    assert collect_matches.lost_match_ids(previous, fresh) == []
+    assert collect_matches.lost_match_ids(previous, [fresh[1]]) == ["1"]
+    kept = collect_matches.reuse_audited_matches(fresh, previous)
+    assert kept[0]["expectation"]["source"] == "polymarket"
+    assert kept[0]["awayReds"] == 1
+    assert kept[1]["id"] == "2"
+    changed = [{
+        "id": "1",
+        "home": {"goals": 3, "pens": None},
+        "away": {"goals": 0, "pens": None},
+        "expectation": {"status": "missing"},
+        "redsStatus": "missing",
+    }]
+    revised = collect_matches.reuse_audited_matches(changed, previous)
+    assert revised[0]["home"]["goals"] == 3
+    assert revised[0]["expectation"]["source"] == "polymarket"
+    assert revised[0]["redsStatus"] == "recorded"
+
+
 if __name__ == "__main__":
     test_performance_examples()
     test_expectation_example()
     test_awards_are_implemented_and_optional()
     test_basket_identity()
+    test_cutoff_skips_live_and_future_matches()
+    test_later_premier_league_matches_do_not_fail_checksum()
+    test_publish_keeps_last_good_matches_and_prices()
     print("rules ok")

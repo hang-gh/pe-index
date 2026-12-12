@@ -1,0 +1,55 @@
+name: Daily index update
+
+on:
+  schedule:
+    # 02:00 UTC is 10:00 in Asia/Shanghai. Late European kickoffs are around
+    # 21:00 local (20:00 UTC in winter) and finish near 22:00 UTC. Extra time
+    # and penalties can run until about 23:30 UTC, which is 07:30 in Beijing.
+    # 10:00 Beijing leaves ESPN time to mark those matches full time, and the
+    # updated pages are ready the same morning. An earlier run would miss the
+    # same night's late games.
+    - cron: "0 2 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: soccer-index-daily
+  cancel-in-progress: false
+
+jobs:
+  update:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: true
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Collect finished matches and recompute indices
+        run: |
+          python3 scripts/collect_matches.py
+          python3 scripts/compute_indices.py
+          python3 scripts/test_rules.py
+
+      - name: Commit updated data to main
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/matches.json data/indices.json data/indices.js
+          if git diff --cached --quiet; then
+            echo "No data changes to publish."
+            exit 0
+          fi
+          stamp=$(python3 -c "import json; print(json.load(open('data/matches.json'))['asOfTime'])")
+          git commit -m "Update club indices through ${stamp} Beijing"
+          git push origin HEAD:main

@@ -20,6 +20,7 @@ import urllib.request
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "data" / "matches.json"
@@ -27,8 +28,15 @@ CACHE = Path("/tmp/findex-cache")
 CACHE.mkdir(parents=True, exist_ok=True)
 
 UA = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36"
-CUTOFF = datetime(2026, 12, 12, 16, 0, tzinfo=timezone.utc)  # end of 2026-12-12 Asia/Shanghai
+SHANGHAI = ZoneInfo("Asia/Shanghai")
+# Set at the start of each run to the current instant. Only finished matches
+# kicked off before this instant are kept. Live and unplayed matches are not.
+CUTOFF: datetime | None = None
 SEASON_START = datetime(2026, 8, 1, tzinfo=timezone.utc)
+# Sky Sports Premier League table dated 6 December 2026. The 16:30 UTC kickoff
+# that day is still 6 December in the UK, so the frozen check stops at 7 Dec 00:00 UTC.
+PL_TABLE_BEFORE = datetime(2026, 12, 7, tzinfo=timezone.utc)
+FETCH_HARD_FAILURES: set[str] = set()
 
 TEAMS = {
     "ARS": {"espn": "359", "zh": "阿森纳", "en": "Arsenal"},
@@ -321,8 +329,40 @@ def http_json(url: str, timeout: int = 40, attempts: int = 4):
         except Exception as err:  # noqa: BLE001
             last = err
             time.sleep(0.6 * (i + 1))
+    FETCH_HARD_FAILURES.add(url)
     print("FETCH FAIL", url, last)
     return None
+
+
+def refresh_cutoff() -> datetime:
+    """Move the collection cutoff to this run's current UTC time."""
+    global CUTOFF
+    CUTOFF = datetime.now(timezone.utc).replace(microsecond=0)
+    return CUTOFF
+
+
+def include_finished(kick: datetime | None, completed: bool) -> bool:
+    """True only for a full-time match kicked off in the open season window."""
+    if not completed or kick is None or CUTOFF is None:
+        return False
+    return SEASON_START <= kick < CUTOFF
+
+
+def cutoff_metadata(moment: datetime) -> dict:
+    local = moment.astimezone(SHANGHAI)
+    stamp = moment.strftime("%Y-%m-%dT%H:%M:%SZ")
+    local_stamp = local.strftime("%Y-%m-%d %H:%M")
+    return {
+        "asOf": local.strftime("%Y-%m-%d"),
+        "asOfTime": local_stamp,
+        "cutoffAt": stamp,
+        "timezone": "Asia/Shanghai",
+        "cutoff": (
+            "Matches with a full-time result and kickoff before "
+            f"{stamp} ({local_stamp} Asia/Shanghai). "
+            "Live and unplayed matches are excluded."
+        ),
+    }
 
 
 def parse_dt(value: str | None) -> datetime | None:
@@ -523,10 +563,8 @@ def event_to_match(event: dict, comp_meta: dict, board: dict | None) -> dict | N
     comp = event["competitions"][0]
     status = comp.get("status") or {}
     stype = (status.get("type") or {})
-    if not stype.get("completed"):
-        return None
     kick = parse_dt(event.get("date") or comp.get("date"))
-    if kick is None or kick >= CUTOFF or kick < SEASON_START:
+    if not include_finished(kick, bool(stype.get("completed"))):
         return None
     use = board or comp
     # Prefer scoreboard competition when present.
@@ -610,35 +648,93 @@ def event_to_match(event: dict, comp_meta: dict, board: dict | None) -> dict | N
     }
 
 
-def collect_espn() -> list[dict]:
+def collect_espn() -> tuple[list[dict], list[str]]:
+    if CUTOFF is None:
+        raise RuntimeError("refresh_cutoff() must run before collect_espn()")
     found: dict[str, dict] = {}
     jobs = []
     for comp in COMPS:
         for code in comp["teams"]:
             jobs.append((comp, code))
     print(f"schedule requests {len(jobs)}")
+    schedule_failures: list[str] = []
 
     def one(job):
         comp, code = job
         url = f"https://site.api.espn.com/apis/site/v2/sports/soccer/{comp['slug']}/teams/{TEAMS[code]['espn']}/schedule?season=2026"
         data = http_json(url)
+        if data is None and url in FETCH_HARD_FAILURES:
+            return comp, url, None
         events = (data or {}).get("events") or []
-        return comp, events
+        return comp, url, events
 
     pending_dates = {}
     with ThreadPoolExecutor(max_workers=8) as pool:
         for fut in as_completed([pool.submit(one, j) for j in jobs]):
-            comp, events = fut.result()
+            comp, url, events = fut.result()
+            if events is None:
+                schedule_failures.append(url)
+                continue
             for event in events:
                 kick = parse_dt(event.get("date"))
                 st = (((event.get("competitions") or [{}])[0].get("status") or {}).get("type") or {})
-                if not st.get("completed") or kick is None or kick >= CUTOFF or kick < SEASON_START:
+                if not include_finished(kick, bool(st.get("completed"))):
                     continue
                 eid = str(event["id"])
                 pending_dates.setdefault((comp["slug"], kick.strftime("%Y%m%d")), []).append(eid)
                 found[eid] = {"event": event, "comp": comp, "board": None}
 
     print(f"completed candidate matches {len(found)} on {len(pending_dates)} dates")
+    if schedule_failures:
+        print("schedule hard failures", len(schedule_failures))
+
+    # Team schedules sometimes omit a match that the scoreboard already marks
+    # full time. Look back across the last few days so a finished match is not
+    # stuck behind that lag. Live and scheduled rows are still dropped.
+    comp_by_slug = {c["slug"]: c for c in COMPS}
+    tracked = set(ESPN_TO_CODE)
+    sweep_dates = []
+    day = (CUTOFF - timedelta(days=5)).date()
+    last_day = CUTOFF.date()
+    while day <= last_day:
+        sweep_dates.append(day.strftime("%Y%m%d"))
+        day += timedelta(days=1)
+    sweep_dates.insert(0, (CUTOFF.date() - timedelta(days=6)).strftime("%Y%m%d"))
+
+    def sweep_job(item):
+        slug, ymd = item
+        url = f"https://site.api.espn.com/apis/site/v2/sports/soccer/{slug}/scoreboard?dates={ymd}&limit=300"
+        data = http_json(url)
+        failed = data is None and url in FETCH_HARD_FAILURES
+        events = [] if not data else (data.get("events") or [])
+        return slug, events, failed
+
+    sweep_failures = 0
+    sweep_jobs = [(comp["slug"], ymd) for comp in COMPS for ymd in sweep_dates]
+    print(f"recent scoreboard sweep {len(sweep_jobs)}")
+    with ThreadPoolExecutor(max_workers=8) as pool:
+        for fut in as_completed([pool.submit(sweep_job, item) for item in sweep_jobs]):
+            slug, events, failed = fut.result()
+            if failed:
+                sweep_failures += 1
+                continue
+            comp = comp_by_slug[slug]
+            for event in events:
+                kick = parse_dt(event.get("date"))
+                comp0 = (event.get("competitions") or [{}])[0]
+                st = ((comp0.get("status") or {}).get("type") or {})
+                if not include_finished(kick, bool(st.get("completed"))):
+                    continue
+                side_ids = [str((side.get("team") or {}).get("id") or "") for side in (comp0.get("competitors") or [])]
+                if not any(side_id in tracked for side_id in side_ids):
+                    continue
+                eid = str(event.get("id") or "")
+                if not eid or eid in found:
+                    continue
+                found[eid] = {"event": event, "comp": comp, "board": comp0}
+                print("scoreboard sweep added", eid, slug, kick.strftime("%Y-%m-%dT%H:%M:%SZ"))
+    if sweep_failures:
+        print("scoreboard sweep warnings", sweep_failures, "(kept going; last good matches are still required)")
 
     def board_job(item):
         slug, ymd = item
@@ -655,6 +751,8 @@ def collect_espn() -> list[dict]:
     # Second chance: event missing from that UTC date (US date filter).
     missing = []
     for eid, row in found.items():
+        if row.get("board"):
+            continue
         kick = parse_dt(row["event"]["date"])
         key = (row["comp"]["slug"], kick.strftime("%Y%m%d"))
         ev = boards.get(key, {}).get(eid)
@@ -684,7 +782,7 @@ def collect_espn() -> list[dict]:
         if match:
             matches.append(match)
     matches.sort(key=lambda m: (m["kickoff"], m["id"]))
-    return matches
+    return matches, schedule_failures
 
 
 def add_manual(matches: list[dict]) -> list[dict]:
@@ -802,7 +900,7 @@ def load_polymarket_events() -> list[dict]:
         if slug.endswith("-more-markets"):
             continue
         start = parse_dt(ev.get("startTime") or ev.get("startDate"))
-        if start is None or start < SEASON_START or start >= CUTOFF + timedelta(days=1):
+        if CUTOFF is None or start is None or start < SEASON_START or start >= CUTOFF + timedelta(days=1):
             continue
         markets = [m for m in (ev.get("markets") or []) if m.get("sportsMarketType") == "moneyline"]
         if len(markets) < 3:
@@ -990,7 +1088,9 @@ def search_polymarket(match: dict) -> dict | None:
 
 def attach_prices(matches: list[dict]) -> None:
     jobs = []
-    for i, match in enumerate(matches, 1):
+    pending = [m for m in matches if (m.get("expectation") or {}).get("status") != "ok"]
+    print("polymarket lookups", len(pending), "already priced", len(matches) - len(pending))
+    for i, match in enumerate(pending, 1):
         ev = search_polymarket(match)
         if ev:
             jobs.append((match, ev))
@@ -1001,8 +1101,8 @@ def attach_prices(matches: list[dict]) -> None:
                 "source": None,
             }
         if i % 40 == 0:
-            print("polymarket search", i, "/", len(matches), "matched", len(jobs))
-    print("polymarket matched", len(jobs), "unmatched", len(matches) - len(jobs))
+            print("polymarket search", i, "/", len(pending), "matched", len(jobs))
+    print("polymarket matched", len(jobs), "unmatched", len(pending) - len(jobs))
 
     def fetch_trio(job):
         m, ev = job
@@ -1419,7 +1519,11 @@ def american_implied(ml: float) -> float | None:
 
 
 def verify_premier_league(matches: list[dict]) -> dict:
-    """Sky Sports table dated 6 December 2026, 14 matches each. No PL game on 7-12 Dec was completed before the cutoff."""
+    """Sky Sports table dated 6 December 2026, 14 matches each.
+
+    Later finished Premier League matches stay in the index. They must not fail
+    this check, or a daily run would stop the first weekend after 6 December.
+    """
     expected = {
         "ARS": {"w": 9, "d": 4, "l": 1, "gf": 21, "ga": 11, "pts": 31},
         "MCI": {"w": 8, "d": 3, "l": 3, "gf": 27, "ga": 17, "pts": 27},
@@ -1429,8 +1533,13 @@ def verify_premier_league(matches: list[dict]) -> dict:
         "MUN": {"w": 2, "d": 5, "l": 7, "gf": 18, "ga": 30, "pts": 11},
     }
     actual = {k: {"w": 0, "d": 0, "l": 0, "gf": 0, "ga": 0, "pts": 0, "mp": 0} for k in expected}
+    later_ids = []
     for m in matches:
-        if m["competitionSlug"] != "eng.1":
+        if m.get("competitionSlug") != "eng.1":
+            continue
+        kick = parse_dt(m.get("kickoff"))
+        if kick is not None and kick >= PL_TABLE_BEFORE:
+            later_ids.append(m["id"])
             continue
         for side, opp in (("home", "away"), ("away", "home")):
             code = m[side]["code"]
@@ -1454,27 +1563,154 @@ def verify_premier_league(matches: list[dict]) -> dict:
         got = actual[code]
         if any(got[k] != exp[k] for k in ("w", "d", "l", "gf", "ga", "pts")) or got["mp"] != 14:
             ok = False
-            print("PL MISMATCH", code, got, exp)
-    return {"ok": ok, "actual": actual, "expectedSource": "https://www.skysports.com/football/manchester-united-vs-nottingham-forest/table/531496", "expectedAsOf": "2026-12-06"}
+            print("PL BASELINE MISMATCH", code, got, exp)
+    if later_ids:
+        print("PL matches after the 6 Dec 2026 table", len(later_ids))
+    return {
+        "ok": ok,
+        "actual": actual,
+        "laterMatches": len(later_ids),
+        "laterMatchIds": later_ids,
+        "expectedSource": "https://www.skysports.com/football/manchester-united-vs-nottingham-forest/table/531496",
+        "expectedAsOf": "2026-12-06",
+        "note": (
+            "Checksum is the Sky Sports Premier League table dated 6 December 2026, "
+            "for kickoffs before 2026-12-07T00:00:00Z. Later finished league matches "
+            "stay in the index and do not fail this check."
+        ),
+    }
+
+
+def lost_match_ids(previous: list[dict], fresh: list[dict]) -> list[str]:
+    have = {m["id"] for m in fresh}
+    return sorted(str(m["id"]) for m in previous if str(m["id"]) not in have)
+
+
+def same_result(left: dict, right: dict) -> bool:
+    for side in ("home", "away"):
+        if left[side].get("goals") != right[side].get("goals"):
+            return False
+        if left[side].get("pens") != right[side].get("pens"):
+            return False
+    return True
+
+
+def reuse_audited_matches(fresh: list[dict], previous: list[dict]) -> list[dict]:
+    """Keep an already published match when the score is unchanged.
+
+    Pre-match prices do not change after kickoff. Reusing them means a later
+    Polymarket or Kalshi outage cannot wipe a good price. A changed score is
+    kept from the new fetch, and a previously good price is copied onto it.
+    """
+    prev = {str(m["id"]): m for m in previous}
+    out = []
+    for match in fresh:
+        old = prev.get(str(match["id"]))
+        if old and same_result(old, match):
+            out.append(old)
+            continue
+        if old and (old.get("expectation") or {}).get("status") == "ok":
+            match["expectation"] = old["expectation"]
+            if old.get("redsStatus") == "recorded" and match.get("redsStatus") != "recorded":
+                for key in ("homeReds", "awayReds", "redsStatus", "redsNote"):
+                    if key in old:
+                        match[key] = old[key]
+            print("score changed", match["id"], "keeping the previous pre-match price")
+        out.append(match)
+    return out
+
+
+def load_previous() -> dict | None:
+    if not OUT.exists() or OUT.stat().st_size == 0:
+        return None
+    try:
+        data = json.loads(OUT.read_text())
+    except json.JSONDecodeError as err:
+        print("REFUSING TO PUBLISH, existing data/matches.json is unreadable:", err)
+        raise SystemExit(3) from err
+    matches = data.get("matches")
+    if not isinstance(matches, list) or not matches:
+        print("REFUSING TO PUBLISH, existing data/matches.json has no matches")
+        raise SystemExit(3)
+    return data
+
+
+def write_matches(payload: dict) -> None:
+    text = json.dumps(payload, ensure_ascii=False, indent=2)
+    tmp = OUT.with_suffix(".json.tmp")
+    tmp.write_text(text)
+    tmp.replace(OUT)
+
+
+def refuse(reason: str) -> None:
+    print("REFUSING TO PUBLISH", reason)
+    raise SystemExit(3)
 
 
 def main() -> None:
-    matches = collect_espn()
+    moment = refresh_cutoff()
+    meta = cutoff_metadata(moment)
+    print("cutoff", meta["cutoffAt"], "Asia/Shanghai", meta["asOfTime"])
+    previous = load_previous()
+    previous_matches = (previous or {}).get("matches") or []
+    matches, schedule_failures = collect_espn()
     matches = add_manual(matches)
+    missing = lost_match_ids(previous_matches, matches)
+    if not matches:
+        refuse("the new collection is empty")
+    if missing:
+        print("matches missing from the new collection", len(missing))
+        for mid in missing[:30]:
+            print(" ", mid)
+        if schedule_failures:
+            print("ESPN schedule requests failed", len(schedule_failures))
+            for url in schedule_failures[:20]:
+                print(" ", url)
+        refuse("the new collection dropped matches from the last good dataset")
+    if schedule_failures:
+        print("WARNING: some ESPN schedule requests failed, but every previous match is still present")
+        for url in schedule_failures[:20]:
+            print(" ", url)
+    prev_ids = {str(m["id"]) for m in previous_matches}
+    new_matches = [m for m in matches if str(m["id"]) not in prev_ids]
+    print("new finished matches", len(new_matches))
+    for match in new_matches:
+        print(
+            " ",
+            match["kickoff"],
+            match["competitionZh"],
+            match["home"]["zh"],
+            match["home"]["goals"],
+            match["away"]["goals"],
+            match["away"]["zh"],
+            match.get("statusName"),
+        )
+    matches = reuse_audited_matches(matches, previous_matches)
+    matches.sort(key=lambda m: (m["kickoff"], m["id"]))
     attach_prices(matches)
     attach_kalshi_fallback(matches)
     check = verify_premier_league(matches)
     print("PL checksum", "OK" if check["ok"] else "FAILED")
+    if not check["ok"]:
+        print("REFUSING TO PUBLISH, Premier League baseline no longer matches the 6 Dec 2026 table")
+        raise SystemExit(2)
     reds_missing = [m["id"] for m in matches if m["redsStatus"] != "recorded"]
     exp_missing = [m["id"] for m in matches if m.get("expectation", {}).get("status") != "ok"]
     by_comp = {}
+    by_source = {}
     for m in matches:
         by_comp[m["competitionZh"]] = by_comp.get(m["competitionZh"], 0) + 1
+        exp = m.get("expectation") or {}
+        if exp.get("status") == "ok":
+            src = exp.get("source") or "other"
+            by_source[src] = by_source.get(src, 0) + 1
     payload = {
         "season": "2026-27",
-        "asOf": "2026-12-12",
-        "timezone": "Asia/Shanghai",
-        "cutoff": "Matches with a full-time result and kickoff before 2026-12-12T16:00:00Z (end of 12 Dec in Asia/Shanghai).",
+        "asOf": meta["asOf"],
+        "asOfTime": meta["asOfTime"],
+        "timezone": meta["timezone"],
+        "cutoffAt": meta["cutoffAt"],
+        "cutoff": meta["cutoff"],
         "collectedAt": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "teams": [{"id": k, **v} for k, v in TEAMS.items()],
         "rulesNotes": [
@@ -1484,6 +1720,7 @@ def main() -> None:
             "Season-end awards are implemented in scripts/compute_indices.py and are not applied in this snapshot.",
             "Red cards left null were not on the source event list. They are not treated as zero.",
             "Expectation prices are Polymarket pre-kickoff prints when a market exists. Otherwise Kalshi pre-kickoff three-way YES prices normalized by their sum. Otherwise missing, and the expectation index does not move.",
+            "Only full-time matches kicked off before the collection cutoff are included. Live and unplayed matches are excluded.",
         ],
         "verification": check,
         "summary": {
@@ -1491,13 +1728,12 @@ def main() -> None:
             "byCompetition": by_comp,
             "redsMissing": len(reds_missing),
             "expectationMissing": len(exp_missing),
+            "expectationBySource": by_source,
         },
         "matches": matches,
     }
-    OUT.write_text(json.dumps(payload, ensure_ascii=False, indent=2))
+    write_matches(payload)
     print("wrote", OUT, "matches", len(matches))
-    if not check["ok"]:
-        raise SystemExit(2)
 
 
 if __name__ == "__main__":
