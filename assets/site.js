@@ -19,7 +19,6 @@
     const text = (n > 0 ? "+" : "") + (d === 0 ? int(n) : fmt(n, d));
     return `<span class="${cls}">${text}</span>`;
   };
-  const pct = (p) => fmt(p * 100, 1) + "%";
   const when = (iso) => {
     const dt = new Date(iso);
     if (Number.isNaN(dt.getTime())) return iso || "";
@@ -278,49 +277,36 @@
   }
 
   function bindKline(team) {
-    const specs = {
-      performance: { field: "performance", label: "表现指数", digits: 0 },
-      expectation: { field: "expectation", label: "预期指数", digits: 2 },
-    };
-    const built = {};
-    Object.entries(specs).forEach(([key, spec]) => {
-      built[key] = Object.assign({}, spec, buildCandles(team.history, spec.field, spec.digits));
-    });
+    const pack = Object.assign(
+      { field: "performance", label: "表现指数", digits: 0 },
+      buildCandles(team.history, "performance", 0),
+    );
     const mount = document.getElementById("kline-mount");
-    const buttons = document.querySelectorAll("#kline [data-series]");
-
-    function render(key) {
-      buttons.forEach((btn) => btn.setAttribute("aria-pressed", btn.dataset.series === key ? "true" : "false"));
-      const pack = built[key];
-      if (!pack.candles.length) {
-        mount.innerHTML = `<p>这条指数还没有变动。</p>`;
-        return;
-      }
-      const skipped = pack.skipped
-        ? `另有 ${pack.skipped} 个北京时间日期有比赛记录，但这条指数没有变化，已略过。`
-        : "每个有记录的日期都改变了这条指数。";
-      mount.innerHTML = `${klineQuote(pack, pack.candles.length - 1, true)}
-        ${klineSvg(pack)}
-        <p class="muted kline-count">${pack.label} ${pack.candles.length} 根。${skipped}</p>
-        <div class="kline-scroll">${klineTable(pack)}</div>`;
-      const svg = mount.querySelector("svg");
-      const show = (i) => {
-        const quote = mount.querySelector(".kline-quote");
-        const html = klineQuote(pack, i, i === pack.candles.length - 1);
-        quote.insertAdjacentHTML("afterend", html);
-        quote.remove();
-        svg.querySelectorAll("[data-i]").forEach((g) => {
-          g.classList.toggle("is-hot", Number(g.dataset.i) === i);
-        });
-      };
-      svg.querySelectorAll("[data-i]").forEach((g) => {
-        g.addEventListener("pointerenter", () => show(Number(g.dataset.i)));
-      });
-      svg.addEventListener("pointerleave", () => show(pack.candles.length - 1));
+    if (!pack.candles.length) {
+      mount.innerHTML = `<p>表现指数还没有变动。</p>`;
+      return;
     }
-
-    buttons.forEach((btn) => btn.addEventListener("click", () => render(btn.dataset.series)));
-    render("performance");
+    const skipped = pack.skipped
+      ? `另有 ${pack.skipped} 个北京时间日期有比赛记录，但这条指数没有变化，已略过。`
+      : "每个有记录的日期都改变了这条指数。";
+    mount.innerHTML = `${klineQuote(pack, pack.candles.length - 1, true)}
+      ${klineSvg(pack)}
+      <p class="muted kline-count">${pack.label} ${pack.candles.length} 根。${skipped}</p>
+      <div class="kline-scroll">${klineTable(pack)}</div>`;
+    const svg = mount.querySelector("svg");
+    const show = (i) => {
+      const quote = mount.querySelector(".kline-quote");
+      const html = klineQuote(pack, i, i === pack.candles.length - 1);
+      quote.insertAdjacentHTML("afterend", html);
+      quote.remove();
+      svg.querySelectorAll("[data-i]").forEach((g) => {
+        g.classList.toggle("is-hot", Number(g.dataset.i) === i);
+      });
+    };
+    svg.querySelectorAll("[data-i]").forEach((g) => {
+      g.addEventListener("pointerenter", () => show(Number(g.dataset.i)));
+    });
+    svg.addEventListener("pointerleave", () => show(pack.candles.length - 1));
   }
 
   function lineChart(points, accessor, color) {
@@ -371,7 +357,6 @@
 
   function renderHome() {
     const perf = data.baskets.performance;
-    const exp = data.baskets.expectation;
     const n = (data.divisor && data.divisor.value) || data.constituents || (data.teams || []).length;
     const later = Number((data.verification || {}).laterMatches || 0);
     const laterText = later > 0
@@ -385,61 +370,28 @@
           <strong>${fmt(perf.current, 2)}</strong>
           ${lineChart(perf.history, (p) => p.value, "#0c6b45")}
         </article>
-        <article class="basket">
-          <p>预期综合指数 · 等权 ${n} 队 · 基数 1,000</p>
-          <strong>${fmt(exp.current, 2)}</strong>
-          ${lineChart(exp.history, (p) => p.value, "#8d6b2f")}
-        </article>
       </section>
-      <p class="muted">两条综合指数都从赛季初的 1,000 起步。表现指数跟踪进球、结果和红牌；预期指数跟踪实际积分相对开赛前概率的偏差。成分股是 2026-27 赛季的 ${n} 支英超球队，除数是 ${n}。以后换队用新除数 = 旧除数 × 换后市值 / 换前市值，换人本身不推动指数。</p>
-      <div class="row-actions">
-        <button type="button" data-sort="performance" aria-pressed="true">按表现指数</button>
-        <button type="button" data-sort="expectation" aria-pressed="false">按预期指数</button>
-      </div>
-      <p class="muted">俱乐部旁边的小图是表现指数走势，点开可看日K，可切换表现指数和预期指数。</p>
+      <p class="muted">表现综合指数从赛季初的 1,000 起步，跟踪进球、结果和红牌。成分股是 2026-27 赛季的 ${n} 支英超球队，除数是 ${n}。以后换队用新除数 = 旧除数 × 换后市值 / 换前市值，换人本身不推动指数。</p>
+      <p class="muted">俱乐部旁边的小图是表现指数走势，点开可看日K。</p>
       <div id="board"></div>
       <section class="panel">
         <h2>数据说明</h2>
         <p>赛季 ${data.season || "2026-27"}，只计入已经踢完、并且开球早于采集时点的正式比赛。这一期截止北京时间 ${dataAsOfText()}。友谊赛不算。进行中和尚未开赛的比赛不计入。采集时间 ${data.collectedAt || "—"}（UTC）。</p>
         <p>20 支英超球队在 2026-12-07 00:00 UTC 之前的联赛胜平负和进失球，已与 2026-12-06 的英超积分榜核对一致，当时每队 14 场。${laterText}红牌来自 ESPN 事件表；社区盾的红牌来自 Sky Sports。</p>
-        <p id="quality-note"></p>
-        <ul class="quality" id="quality"></ul>
       </section>`;
-    const fallback = data.quality.filter((q) => q.issue.indexOf("Kalshi") >= 0);
-    const missing = data.quality.filter((q) => q.issue.indexOf("Kalshi") < 0);
-    $("#quality-note").textContent = `Polymarket 开赛前价格覆盖大部分比赛。${fallback.length} 场没有找到 Polymarket 市场，改用 Kalshi 开球前胜平负价格并归一化。${missing.length} 场 Polymarket 和 Kalshi 都没有可用赛前价，预期指数对那场不变。`;
-    $("#quality").innerHTML = data.quality.map((q) =>
-      `<li>${when(q.kickoff)} ${q.competition} ${q.fixture} — ${q.issue}</li>`
-    ).join("");
-    const draw = (key) => {
-      const rows = data.teams.slice().sort((a, b) => key === "expectation"
-        ? a.rankExp - b.rankExp
-        : a.rankPerf - b.rankPerf);
-      $("#board").innerHTML = `<table class="board">
-        <thead><tr>
-          <th>排名</th><th>俱乐部</th><th>表现指数</th><th>上一场</th><th>赛季</th>
-          <th>预期指数</th><th>上一场</th><th>赛季</th><th>场次</th>
-        </tr></thead>
-        <tbody>${rows.map((t) => `<tr>
-          <td>${key === "expectation" ? t.rankExp : t.rankPerf}</td>
-          <td><div class="club-line"><a class="club" href="${teamLink(t)}"><b>${t.nameZh}</b><span>${t.nameEn}</span></a>${perfSpark(t)}</div></td>
-          <td>${int(t.performance)}</td>
-          <td>${sign(t.perfChangeLast, 0)}</td>
-          <td>${sign(t.perfChangeSeason, 0)}</td>
-          <td>${fmt(t.expectation, 2)}</td>
-          <td>${sign(t.expChangeLast, 2)}</td>
-          <td>${sign(t.expChangeSeason, 2)}</td>
-          <td>${t.played}</td>
-        </tr>`).join("")}</tbody></table>`;
-    };
-    draw("performance");
-    document.querySelectorAll(".row-actions button").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        document.querySelectorAll(".row-actions button").forEach((b) => b.setAttribute("aria-pressed", "false"));
-        btn.setAttribute("aria-pressed", "true");
-        draw(btn.dataset.sort);
-      });
-    });
+    const rows = data.teams.slice().sort((a, b) => a.rankPerf - b.rankPerf);
+    $("#board").innerHTML = `<table class="board">
+      <thead><tr>
+        <th>排名</th><th>俱乐部</th><th>表现指数</th><th>上一场</th><th>赛季</th><th>场次</th>
+      </tr></thead>
+      <tbody>${rows.map((t) => `<tr>
+        <td>${t.rankPerf}</td>
+        <td><div class="club-line"><a class="club" href="${teamLink(t)}"><b>${t.nameZh}</b><span>${t.nameEn}</span></a>${perfSpark(t)}</div></td>
+        <td>${int(t.performance)}</td>
+        <td>${sign(t.perfChangeLast, 0)}</td>
+        <td>${sign(t.perfChangeSeason, 0)}</td>
+        <td>${t.played}</td>
+      </tr>`).join("")}</tbody></table>`;
   }
 
   function renderTeam() {
@@ -454,7 +406,7 @@
     const rec = team.resultRecord;
     const matches = team.matches.slice().reverse();
     app.innerHTML = `
-      <p class="muted"><a href="index.html">排行</a> · 表现第 ${team.rankPerf} · 预期第 ${team.rankExp}</p>
+      <p class="muted"><a href="index.html">排行</a> · 表现第 ${team.rankPerf}</p>
       <h2 class="section-title">${team.nameZh} <span class="muted">${team.nameEn}</span></h2>
       <section class="baskets">
         <article class="basket">
@@ -462,29 +414,18 @@
           <strong>${int(team.performance)}</strong>
           <p>上一场 ${sign(team.perfChangeLast, 0)} · 赛季 ${sign(team.perfChangeSeason, 0)}</p>
         </article>
-        <article class="basket">
-          <p>预期指数 · 起点 1,000</p>
-          <strong>${fmt(team.expectation, 2)}</strong>
-          <p>上一场 ${sign(team.expChangeLast, 2)} · 赛季 ${sign(team.expChangeSeason, 2)}</p>
-        </article>
       </section>
-      <p class="muted">${team.played} 场，${rec.w} 胜 ${rec.d} 平 ${rec.l} 负。红牌缺失 ${team.redsMissing} 场，预期价格缺失 ${team.expMissing} 场，Kalshi 回退 ${team.expFallback} 场。</p>
+      <p class="muted">${team.played} 场，${rec.w} 胜 ${rec.d} 平 ${rec.l} 负。红牌缺失 ${team.redsMissing} 场。</p>
       <section class="panel kline-card" id="kline">
         <div class="kline-head">
           <h2>K线</h2>
-          <div class="kline-controls">
-            <p class="k-legend">
-              <span><i class="k-swatch up" aria-hidden="true"></i>涨</span>
-              <span><i class="k-swatch down" aria-hidden="true"></i>跌</span>
-            </p>
-            <div class="row-actions" role="group" aria-label="切换指数">
-              <button type="button" data-series="performance" aria-pressed="true">表现指数</button>
-              <button type="button" data-series="expectation" aria-pressed="false">预期指数</button>
-            </div>
-          </div>
+          <p class="k-legend">
+            <span><i class="k-swatch up" aria-hidden="true"></i>涨</span>
+            <span><i class="k-swatch down" aria-hidden="true"></i>跌</span>
+          </p>
         </div>
         <div id="kline-mount"></div>
-        <p class="muted kline-note">按北京时间的日期，把已经记在历史上的指数收成日K。开盘是当天开始时的水平（上一根的收盘；第一根用赛季起点，表现 ${int(data.bases.performance)}，预期 ${fmt(data.bases.expectation, 2)}）。收盘是当天最后一条记录之后的水平。最高和最低包含当天记下的每一个水平，也包含开盘。指数没有变化的日期不画，也不补平盘。每场比赛只留一个结算后的点，一天只有一场时最高和最低就是开盘和收盘，没有影线。同一天有多场时，影线只反映这些结算点。比赛进行中的价格没有记录，这里不编。横轴每根等宽，空白的日子被抽掉。红涨，绿跌。</p>
+        <p class="muted kline-note">按北京时间的日期，把已经记在历史上的表现指数收成日K。开盘是当天开始时的水平（上一根的收盘；第一根用赛季起点 ${int(data.bases.performance)}）。收盘是当天最后一条记录之后的水平。最高和最低包含当天记下的每一个水平，也包含开盘。指数没有变化的日期不画，也不补平盘。每场比赛只留一个结算后的点，一天只有一场时最高和最低就是开盘和收盘，没有影线。同一天有多场时，影线只反映这些结算点。比赛进行中的价格没有记录，这里不编。横轴每根等宽，空白的日子被抽掉。红涨，绿跌。</p>
       </section>
       <section>${matches.map(renderMatch).join("")}</section>`;
     bindKline(team);
@@ -505,18 +446,6 @@
       red,
       `晋级 ${c.knockout > 0 ? "+" : ""}${c.knockout}`,
     ];
-    const exp = m.expectation;
-    let expHtml;
-    if (exp.status !== "ok") {
-      expHtml = `<div class="calc">预期：${exp.reason || "价格缺失"} 本场预期指数不变。</div>`;
-    } else {
-      const who = exp.source === "polymarket" ? "Polymarket" : (exp.source === "kalshi" ? "Kalshi" : (exp.provider || "其他来源"));
-      expHtml = `<div class="calc">
-        预期：胜 ${pct(exp.pWin)} · 平 ${pct(exp.pDraw)} · 负 ${pct(exp.pLoss)}
-        · EP ${fmt(exp.ep, 2)} · 实际 ${exp.actualPoints} 分 · Δ ${sign(exp.delta, 2)}
-        <span class="src">${who}${exp.pricedAt ? " · 报价 " + when(exp.pricedAt) : ""}。${exp.sourceLabel || ""}${exp.venueNote ? " " + exp.venueNote : ""}</span>
-      </div>`;
-    }
     const pens = m.decidedByPenalties ? ` · 点球 ${m.pensFor}-${m.pensAgainst}` : "";
     const venue = m.home ? "主场" : "客场";
     return `<article class="match">
@@ -529,7 +458,6 @@
       </header>
       <div class="bits">${bits.map((b) => `<span class="bit">${b}</span>`).join("")}</div>
       <div class="calc">表现合计 ${sign(c.total, 0)}，指数到 ${int(m.performance)}。${c.knockoutNote || ""}${c.redCardsMissing ? " " + (m.redsNote || "红牌数缺失，没有按 0 计算。") : ""}</div>
-      ${expHtml}
     </article>`;
   }
 
@@ -541,7 +469,7 @@
     if (slot) slot.textContent = `${dataAsOfText()}（北京时间）`;
     const baskets = $("#method-baskets");
     if (baskets) {
-      baskets.textContent = `表现综合指数 ${fmt(data.baskets.performance.current, 2)}，预期综合指数 ${fmt(data.baskets.expectation.current, 2)}。`;
+      baskets.textContent = `表现综合指数 ${fmt(data.baskets.performance.current, 2)}。`;
     }
   }
 })();

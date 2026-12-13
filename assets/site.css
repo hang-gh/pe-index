@@ -72,7 +72,7 @@ main { max-width: 1120px; margin: 0 auto; padding: 22px 20px 64px; }
 
 .baskets {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: minmax(0, 540px);
   gap: 14px;
   margin-bottom: 18px;
 }
