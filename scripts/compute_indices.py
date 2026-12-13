@@ -2,8 +2,9 @@
 """Recompute performance and expectation indices from data/matches.json.
 
 The scoring rules live here. Match facts (scores, red cards, prices) live in
-the JSON. Season-end awards are implemented and stay at zero until a finished
-competition is passed in via the awards list.
+the JSON. The performance index counts finished Premier League matches only.
+Season-end league awards are implemented and stay at zero until a finished
+league outcome is passed in via the awards list.
 """
 
 from __future__ import annotations
@@ -24,14 +25,15 @@ EXP_BASE = Decimal("1000")
 # so the change itself does not move the basket.
 N_TEAMS = 20
 
+# Premier League season outcomes only. Cup and European winner bonuses are not
+# part of the performance index. None of these are applied until the season
+# has actually finished and a caller passes them in.
 AWARD_POINTS = {
-    "domestic_cup": 80,
-    "europa_or_conference": 150,
     "league_champion": 200,
-    "champions_league": 250,
     "champions_league_qualification": 60,
     "relegation": -80,
 }
+PREMIER_LEAGUE_SLUG = "eng.1"
 
 
 def D(value) -> Decimal:
@@ -83,36 +85,9 @@ def apply_awards(perf: dict[str, int], awards: list[dict]) -> list[dict]:
     return applied
 
 
-def _key(side: dict) -> str:
-    return side.get("code") or side.get("espnId") or side["en"]
-
-
-def deciding_winners(matches: list[dict]) -> dict[str, str | None]:
-    """Map deciding match id -> winner key. One award per tie, on the last leg."""
-    ties: dict[str, list] = {}
-    for match in matches:
-        if match.get("knockoutTie") and match.get("tieId"):
-            ties.setdefault(match["tieId"], []).append(match)
-    winners = {}
-    for legs in ties.values():
-        legs = sorted(legs, key=lambda m: (m["kickoff"], m["id"]))
-        last = legs[-1]
-        if last.get("decidedByPenalties"):
-            if last.get("homeWinner"):
-                winners[last["id"]] = _key(last["home"])
-            elif last.get("awayWinner"):
-                winners[last["id"]] = _key(last["away"])
-            else:
-                winners[last["id"]] = None
-            continue
-        totals: dict[str, int] = {}
-        for leg in legs:
-            for side in ("home", "away"):
-                totals[_key(leg[side])] = totals.get(_key(leg[side]), 0) + int(leg[side]["goals"])
-        best = max(totals.values()) if totals else 0
-        leaders = [k for k, v in totals.items() if v == best]
-        winners[last["id"]] = leaders[0] if len(leaders) == 1 else None
-    return winners
+def counts_for_performance(match: dict) -> bool:
+    """Finished Premier League matches move the performance index. Cups, UEFA ties, and supercups do not."""
+    return match.get("competitionSlug") == PREMIER_LEAGUE_SLUG
 
 
 def actual_points(gf: int, ga: int) -> int:
@@ -128,7 +103,6 @@ def compute(payload: dict, awards: list[dict] | None = None) -> dict:
     if len(payload["teams"]) != N_TEAMS:
         raise SystemExit(f"constituents {len(payload['teams'])} != divisor {N_TEAMS}")
     matches = sorted(payload["matches"], key=lambda m: (m["kickoff"], m["id"]))
-    winners = deciding_winners(matches)
     teams = {}
     for team in payload["teams"]:
         teams[team["id"]] = {
@@ -164,39 +138,28 @@ def compute(payload: dict, awards: list[dict] | None = None) -> dict:
 
     quality = []
     for match in matches:
+        for_performance = counts_for_performance(match)
         for side_name, opp_name in (("home", "away"), ("away", "home")):
             side = match[side_name]
             code = side.get("code")
-            if not code:
+            if not code or code not in teams:
                 continue
             opp = match[opp_name]
             gf = int(side["goals"])
             ga = int(opp["goals"])
-            reds = side.get("reds") if side_name == "home" else None
             # reds are stored as homeReds / awayReds, and also copied onto the side
             # only in some records. Read the explicit fields.
             reds = match["homeReds"] if side_name == "home" else match["awayReds"]
             parts = performance_parts(gf, ga, reds)
-            knockout = 0
-            knockout_note = None
-            if match.get("knockoutTie") and match["id"] in winners:
-                winner = winners.get(match["id"])
-                if winner is None:
-                    knockout = 0
-                    knockout_note = "淘汰赛回合尚未分出晋级方，本场不记晋级分。"
-                elif winner == code:
-                    knockout = 15
-                    knockout_note = "淘汰赛回合晋级 +15（每回合只记一次）。"
-                else:
-                    knockout = -8
-                    knockout_note = "淘汰赛回合出局 -8（每回合只记一次）。"
-            parts["knockout"] = knockout
-            parts["knockoutNote"] = knockout_note
-            parts["total"] = parts["subtotal"] + knockout
+            # Knockout advance and elimination belong to cups and Europe, not the league.
+            parts["knockout"] = 0
+            parts["knockoutNote"] = None
+            parts["total"] = parts["subtotal"]
             team = teams[code]
-            team["performance"] += parts["total"]
-            if reds is None:
-                team["redsMissing"] += 1
+            if for_performance:
+                team["performance"] += parts["total"]
+                if reds is None:
+                    team["redsMissing"] += 1
 
             exp_view = {"status": "missing", "delta": None}
             expectation = match.get("expectation") or {}
@@ -246,60 +209,63 @@ def compute(payload: dict, awards: list[dict] | None = None) -> dict:
                     "reason": expectation.get("reason") or "这场没有可用的赛前概率，预期指数不变。",
                     "source": expectation.get("source"),
                 }
-            team["played"] += 1
-            result = "win" if gf > ga else "draw" if gf == ga else "loss"
-            team["matches"].append({
-                "matchId": match["id"],
-                "kickoff": match["kickoff"],
-                "competitionZh": match["competitionZh"],
-                "competitionEn": match["competitionEn"],
-                "kind": match["kind"],
-                "opponentZh": opp["zh"],
-                "opponentEn": opp["en"],
-                "opponentCode": opp.get("code"),
-                "home": side_name == "home",
-                "goalsFor": gf,
-                "goalsAgainst": ga,
-                "goalsForReg": match["homeGoalsReg"] if side_name == "home" else match["awayGoalsReg"],
-                "goalsAgainstReg": match["awayGoalsReg"] if side_name == "home" else match["homeGoalsReg"],
-                "pensFor": side.get("pens"),
-                "pensAgainst": opp.get("pens"),
-                "wentToExtraTime": match.get("wentToExtraTime"),
-                "decidedByPenalties": match.get("decidedByPenalties"),
-                "result": result,
-                "score": f"{match['home']['goals']}-{match['away']['goals']}",
-                "scoreSource": match.get("scoreSource"),
-                "scoreSourceName": match.get("scoreSourceName"),
-                "reds": reds,
-                "redsStatus": "missing" if reds is None else "recorded",
-                "redsNote": match.get("redsNote"),
-                "components": parts,
-                "performance": team["performance"],
-                "expectationIndex": float(team["expectation"]),
-                "expectation": exp_view,
-            })
-            team["history"].append({
-                "kickoff": match["kickoff"],
-                "label": f"{'主' if side_name == 'home' else '客'} {opp['zh']} {gf}-{ga}",
-                "matchId": match["id"],
-                "performance": team["performance"],
-                "expectation": float(team["expectation"]),
-            })
+            if for_performance:
+                team["played"] += 1
+                result = "win" if gf > ga else "draw" if gf == ga else "loss"
+                team["matches"].append({
+                    "matchId": match["id"],
+                    "kickoff": match["kickoff"],
+                    "competitionZh": match["competitionZh"],
+                    "competitionEn": match["competitionEn"],
+                    "kind": match["kind"],
+                    "opponentZh": opp["zh"],
+                    "opponentEn": opp["en"],
+                    "opponentCode": opp.get("code"),
+                    "home": side_name == "home",
+                    "goalsFor": gf,
+                    "goalsAgainst": ga,
+                    "goalsForReg": match["homeGoalsReg"] if side_name == "home" else match["awayGoalsReg"],
+                    "goalsAgainstReg": match["awayGoalsReg"] if side_name == "home" else match["homeGoalsReg"],
+                    "pensFor": side.get("pens"),
+                    "pensAgainst": opp.get("pens"),
+                    "wentToExtraTime": match.get("wentToExtraTime"),
+                    "decidedByPenalties": match.get("decidedByPenalties"),
+                    "result": result,
+                    "score": f"{match['home']['goals']}-{match['away']['goals']}",
+                    "scoreSource": match.get("scoreSource"),
+                    "scoreSourceName": match.get("scoreSourceName"),
+                    "reds": reds,
+                    "redsStatus": "missing" if reds is None else "recorded",
+                    "redsNote": match.get("redsNote"),
+                    "components": parts,
+                    "performance": team["performance"],
+                    "expectationIndex": float(team["expectation"]),
+                    "expectation": exp_view,
+                })
+                team["history"].append({
+                    "kickoff": match["kickoff"],
+                    "label": f"{'主' if side_name == 'home' else '客'} {opp['zh']} {gf}-{ga}",
+                    "matchId": match["id"],
+                    "performance": team["performance"],
+                    "expectation": float(team["expectation"]),
+                })
 
         def level(code, field, base):
             if field == "performance":
                 return teams[code]["performance"] / base
             return float(teams[code]["expectation"] / base)
 
-        basket_perf.append({
-            "kickoff": match["kickoff"],
-            "label": f"{match['home']['zh']} {match['home']['goals']}-{match['away']['goals']} {match['away']['zh']}",
-            "matchId": match["id"],
-            "value": round(1000 * sum(level(c, "performance", PERF_BASE) for c in teams) / N_TEAMS, 2),
-        })
+        fixture = f"{match['home']['zh']} {match['home']['goals']}-{match['away']['goals']} {match['away']['zh']}"
+        if for_performance:
+            basket_perf.append({
+                "kickoff": match["kickoff"],
+                "label": fixture,
+                "matchId": match["id"],
+                "value": round(1000 * sum(level(c, "performance", PERF_BASE) for c in teams) / N_TEAMS, 2),
+            })
         basket_exp.append({
             "kickoff": match["kickoff"],
-            "label": basket_perf[-1]["label"],
+            "label": fixture,
             "matchId": match["id"],
             "value": round(1000 * sum(level(c, "expectation", EXP_BASE) for c in teams) / N_TEAMS, 2),
         })
@@ -363,8 +329,10 @@ def compute(payload: dict, awards: list[dict] | None = None) -> dict:
             "applied": applied,
             "table": AWARD_POINTS,
             "note": (
-                f"赛季末奖罚已经写在计算脚本里。截至 {payload.get('asOf')}，英超、欧冠、欧联、欧协联、足总杯和联赛杯都还没结束，所以这一期不加冠军、资格或降级分。"
-                "社区盾和欧洲超级杯只计入当场比赛分，不另加冠军奖金，也不记晋级分。"
+                "表现指数只计英超。联赛杯、足总杯、社区盾、欧冠、欧联、欧协联和欧洲超级杯不推动表现指数，"
+                "也不再记淘汰赛晋级或出局。赛季末仍保留联赛冠军 +200、下赛季欧冠资格 +60、降级 −80，这三项都来自联赛结果。"
+                f"截至 {payload.get('asOf')}，赛季还没结束，所以这一期都没有加上。"
+                "国内杯赛冠军、欧联或欧协联冠军、欧冠冠军不再计入表现指数。"
             ),
         },
         "verification": payload.get("verification"),
