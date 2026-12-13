@@ -369,11 +369,11 @@
           <p>表现综合指数 · 等权 ${n} 队 · 基数 1,000</p>
           <strong>${fmt(perf.current, 2)}</strong>
           ${lineChart(perf.history, (p) => p.value, "#0c6b45")}
-          <p class="sim-entry"><a href="perp.html?id=basket">模拟永续</a></p>
+          <p class="sim-entry"><a href="perp.html?id=basket">永续</a></p>
         </article>
       </section>
       <p class="muted">表现综合指数从赛季初的 1,000 起步，跟踪进球、结果和红牌。成分股是 2026-27 赛季的 ${n} 支英超球队，除数是 ${n}。以后换队用新除数 = 旧除数 × 换后市值 / 换前市值，换人本身不推动指数。</p>
-      <p class="muted">俱乐部旁边的小图是表现指数走势，点开可看日K。旁边的「模拟」进入这支球队的模拟永续，用最近一次发布的表现指数当作标记价。</p>
+      <p class="muted">俱乐部旁边的小图是表现指数走势，点开可看日K。旁边的「永续」进入这支球队的永续，用最近一次发布的表现指数当作标记价。</p>
       <div id="board"></div>
       <section class="panel">
         <h2>数据说明</h2>
@@ -387,7 +387,7 @@
       </tr></thead>
       <tbody>${rows.map((t) => `<tr>
         <td>${t.rankPerf}</td>
-        <td><div class="club-line"><a class="club" href="${teamLink(t)}"><b>${t.nameZh}</b><span>${t.nameEn}</span></a>${perfSpark(t)}<a class="sim-link" href="perp.html?id=${encodeURIComponent(t.id)}">模拟</a></div></td>
+        <td><div class="club-line"><a class="club" href="${teamLink(t)}"><b>${t.nameZh}</b><span>${t.nameEn}</span></a>${perfSpark(t)}<a class="sim-link" href="perp.html?id=${encodeURIComponent(t.id)}">永续</a></div></td>
         <td>${int(t.performance)}</td>
         <td>${sign(t.perfChangeLast, 0)}</td>
         <td>${sign(t.perfChangeSeason, 0)}</td>
@@ -414,7 +414,7 @@
           <p>表现指数 · 起点 7,500</p>
           <strong>${int(team.performance)}</strong>
           <p>上一场 ${sign(team.perfChangeLast, 0)} · 赛季 ${sign(team.perfChangeSeason, 0)}</p>
-          <p class="sim-entry"><a href="perp.html?id=${encodeURIComponent(team.id)}">模拟永续</a></p>
+          <p class="sim-entry"><a href="perp.html?id=${encodeURIComponent(team.id)}">永续</a></p>
         </article>
       </section>
       <p class="muted">${team.played} 场，${rec.w} 胜 ${rec.d} 平 ${rec.l} 负。红牌缺失 ${team.redsMissing} 场。</p>

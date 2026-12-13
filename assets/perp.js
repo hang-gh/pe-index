@@ -410,8 +410,8 @@
     const summary = accountSummary(state, marks);
     const y = window.scrollY;
     document.title = selected.id === "basket"
-      ? "模拟永续 · pe index"
-      : `${selected.nameZh} 模拟永续 · pe index`;
+      ? "永续 · pe index"
+      : `${selected.nameZh} 永续 · pe index`;
 
     const options = markets.map((item) => {
       const price = formatPrice(item, item.mark);
