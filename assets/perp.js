@@ -343,8 +343,6 @@
 
   function marksFrom(data) {
     const marks = {};
-    const basket = data && data.baskets && data.baskets.performance;
-    if (basket && Number.isFinite(Number(basket.current))) marks.basket = Number(basket.current);
     (data.teams || []).forEach((team) => {
       if (Number.isFinite(Number(team.performance))) marks[team.id] = Number(team.performance);
     });
@@ -352,16 +350,8 @@
   }
 
   function marketsFrom(data) {
-    const basket = data.baskets.performance;
-    const list = [{
-      id: "basket",
-      nameZh: "表现综合指数",
-      nameEn: "Performance basket",
-      digits: 2,
-      mark: Number(basket.current),
-      blurb: "Performance basket · 等权 · 基数 1,000",
-    }];
-    data.teams.slice().sort((a, b) => a.rankPerf - b.rankPerf).forEach((team) => {
+    const list = [];
+    (data.teams || []).slice().sort((a, b) => a.rankPerf - b.rankPerf).forEach((team) => {
       list.push({
         id: team.id,
         nameZh: team.nameZh,
@@ -378,17 +368,34 @@
     return markets.find((item) => item.id === id) || null;
   }
 
+  function displayMarket(markets, id) {
+    const market = marketById(markets, id);
+    if (market) return { market: market, name: market.nameZh, en: market.nameEn };
+    if (id === "basket") return { market: null, name: "综合指数（已撤下）", en: "" };
+    return { market: null, name: id, en: "" };
+  }
+
   let pageLiquidations = [];
   let bound = false;
+
+  function retireRemovedMarkets(state) {
+    if (!state.positions.basket) return { state: state, retired: false };
+    const pos = state.positions.basket;
+    const closed = closePosition(state, "basket", pos.entry, "close");
+    if (closed.error) return { state: state, retired: false };
+    const last = closed.state.history[closed.state.history.length - 1];
+    last.note = "综合指数已撤下，按开仓价平仓，不另算盈亏。";
+    return { state: closed.state, retired: true };
+  }
 
   function settleStored(data) {
     const box = storage();
     pageLiquidations = [];
     if (!box.getItem(STORAGE_KEY)) return;
-    const state = loadState();
-    const outcome = settle(state, marksFrom(data));
+    const retired = retireRemovedMarkets(loadState());
+    const outcome = settle(retired.state, marksFrom(data));
     pageLiquidations = outcome.liquidations;
-    if (outcome.liquidations.length) saveState(outcome.state);
+    if (retired.retired || outcome.liquidations.length) saveState(outcome.state);
   }
 
   function boot() {
@@ -409,9 +416,7 @@
     const marks = marksFrom(data);
     const summary = accountSummary(state, marks);
     const y = window.scrollY;
-    document.title = selected.id === "basket"
-      ? "永续 · pe index"
-      : `${selected.nameZh} 永续 · pe index`;
+    document.title = `${selected.nameZh} 永续 · pe index`;
 
     const options = markets.map((item) => {
       const price = formatPrice(item, item.mark);
@@ -421,9 +426,9 @@
     const liqNote = pageLiquidations.length
       ? `<p class="sim-banner sim-liq" role="status">这次打开页面时，${pageLiquidations.length} 个持仓的权益落到了维持保证金，已按发布的指数强平。记录在下面的成交里。</p>`
       : "";
-    const unknownNote = unknown
-      ? `<p class="sim-banner">地址里的标的没有对应的表现指数，下面改看表现综合指数。</p>`
-      : "";
+    const unknownNote = !unknown ? "" : asked === "basket"
+      ? `<p class="sim-banner">综合指数已经撤下，下面改看排名第一的俱乐部。</p>`
+      : `<p class="sim-banner">没有这支球队，下面改看排名第一的俱乐部。</p>`;
     const storeNote = storageWarning ? `<p class="sim-banner">${esc(storageWarning)}</p>` : "";
 
     app.innerHTML = `
@@ -514,7 +519,7 @@
         <h2>模拟规则</h2>
         <p>成交价和标记价都是最近一次发布的表现指数，没有单独的盘口。表现指数大约每个北京时间上午 10:00 更新一次，两次发布之间模拟标记价不变。</p>
         <p>保证金 = 名义价值 / 杠杆。维持保证金是开仓名义价值的 0.5%，开仓后按这个数不变。仓位权益 = 保证金 + 未实现盈亏，落到维持保证金就按当时发布的指数强平。做多强平价 = 开仓价 × (1 − 1/杠杆 + 0.5%)。做空强平价 = 开仓价 × (1 + 1/杠杆 − 0.5%)。每个标的同时只有一个持仓，逐仓，一笔最多亏掉自己的保证金。指数若一次跳过强平价，仍按发布的指数结算，亏损不超过这笔保证金。</p>
-        <p>俱乐部表现指数从 ${fmt(data.bases.performance, 0)} 起，综合指数从 ${fmt(data.bases.basket, 0)} 起。同样的数量，俱乐部的名义价值更大，下单前会算出保证金。初始资金 ${fmt(STARTING_CASH, 0)} 个模拟单位。</p>
+        <p>俱乐部表现指数从 ${fmt(data.bases.performance, 0)} 起。数量单位是指数点，下单前会算出保证金。初始资金 ${fmt(STARTING_CASH, 0)} 个模拟单位。</p>
       </section>`;
     window.scrollTo(0, y);
     paintPreview();
@@ -539,10 +544,11 @@
     if (!ids.length) return `<p data-positions="0">还没有持仓。</p>`;
     const cards = ids.map((id) => {
       const pos = state.positions[id];
-      const market = marketById(markets, id);
+      const named = displayMarket(markets, id);
+      const market = named.market;
       const mark = Number.isFinite(marks[id]) ? marks[id] : null;
-      const name = market ? market.nameZh : id;
-      const en = market ? market.nameEn : "";
+      const name = named.name;
+      const en = named.en;
       const upnl = mark === null ? null : unrealizedPnl(pos.side, pos.size, pos.entry, mark);
       const liq = liquidationPrice(pos.side, pos.entry, pos.leverage);
       const sideName = pos.side === "long" ? "做多" : "做空";
@@ -572,8 +578,9 @@
     if (!rows.length) return `<p data-history="0">还没有成交。</p>`;
     const actionName = { open: "开仓", close: "平仓", liquidate: "强平" };
     const cards = rows.map((row) => {
-      const market = marketById(markets, row.marketId);
-      const name = market ? market.nameZh : row.marketId;
+      const named = displayMarket(markets, row.marketId);
+      const market = named.market;
+      const name = named.name;
       const action = actionName[row.action] || row.action;
       const sideName = row.side === "long" ? "做多" : "做空";
       const pnl = row.action === "open" ? `<span class="flat">—</span>` : signed(Number(row.pnl) || 0);
