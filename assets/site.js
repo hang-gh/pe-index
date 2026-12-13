@@ -356,23 +356,13 @@
   }
 
   function renderHome() {
-    const perf = data.baskets.performance;
-    const n = (data.divisor && data.divisor.value) || data.constituents || (data.teams || []).length;
     const later = Number((data.verification || {}).laterMatches || 0);
     const laterText = later > 0
       ? `此后已结束的英超比赛另有 ${later} 场，已经计入指数。`
       : "此后踢完的英超比赛会继续计入指数。";
     const app = $("#app");
     app.innerHTML = `
-      <section class="baskets">
-        <article class="basket">
-          <p>表现综合指数 · 等权 ${n} 队 · 基数 1,000</p>
-          <strong>${fmt(perf.current, 2)}</strong>
-          ${lineChart(perf.history, (p) => p.value, "#0c6b45")}
-          <p class="sim-entry"><a href="perp.html?id=basket">永续</a></p>
-        </article>
-      </section>
-      <p class="muted">表现综合指数从赛季初的 1,000 起步，只跟踪英超的进球、结果和红牌。杯赛、欧战和超级杯不计入。成分股是 2026-27 赛季的 ${n} 支英超球队，除数是 ${n}。以后换队用新除数 = 旧除数 × 换后市值 / 换前市值，换人本身不推动指数。</p>
+      <p class="muted">每支球队一条表现指数，赛季起点 7,500，只计英超的进球、结果和红牌。杯赛、欧战和超级杯不计入。</p>
       <p class="muted">俱乐部旁边的小图是表现指数走势，点开可看日K。旁边的「永续」进入这支球队的永续，用最近一次发布的表现指数当作标记价。</p>
       <div id="board"></div>
       <section class="panel">
@@ -469,9 +459,5 @@
   if (page === "method") {
     const slot = $("#asof");
     if (slot) slot.textContent = `${dataAsOfText()}（北京时间）`;
-    const baskets = $("#method-baskets");
-    if (baskets) {
-      baskets.textContent = `表现综合指数 ${fmt(data.baskets.performance.current, 2)}。`;
-    }
   }
 })();
