@@ -273,6 +273,181 @@ table.board a { text-decoration: none; }
 .method td, .method th { border-bottom: 1px solid var(--line); padding: 6px 8px; text-align: left; }
 .method code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.92em; }
 
+.sim-entry { margin: 8px 0 4px; }
+.sim-entry a, .sim-link, .text-btn {
+  font: inherit;
+  font-size: 13px;
+  text-decoration: none;
+  border: 1px solid var(--ink);
+  border-radius: 999px;
+  padding: 4px 10px;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  white-space: nowrap;
+  flex: none;
+}
+.sim-link {
+  flex: none;
+  border-color: var(--line);
+  color: var(--ink-soft);
+  padding: 2px 8px;
+  font-size: 12px;
+}
+.basket .sim-entry a { color: var(--ink); }
+.sim-entry a:hover, .sim-link:hover, .text-btn:hover { background: var(--green-deep); color: var(--paper); }
+
+.sim-banner {
+  margin: 0 0 12px;
+  padding: 8px 12px;
+  border: 1px solid var(--ink);
+  background: var(--amber-bg);
+  font-size: 14px;
+}
+.sim-liq { background: var(--paper-2); }
+.account {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 8px;
+}
+.account article {
+  background: var(--paper-2);
+  border: 1px solid var(--line);
+  padding: 10px 12px;
+  box-shadow: var(--shadow);
+}
+.account p { margin: 0; color: var(--ink-soft); font-size: 12px; }
+.account strong {
+  display: block;
+  margin-top: 2px;
+  font-family: "Iowan Old Style", Palatino, "Songti SC", serif;
+  font-size: 26px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+}
+.reset-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin: 0 0 16px;
+}
+.reset-row .muted { margin: 0; font-size: 13px; }
+.reset-confirm:not([hidden]) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+}
+.trade-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(280px, 0.85fr);
+  gap: 14px;
+  align-items: start;
+}
+.field-label {
+  display: block;
+  margin: 12px 0 4px;
+  color: var(--ink-soft);
+  font-size: 13px;
+}
+.quote-card .field-label { margin-top: 0; }
+.quote-card select, .ticket input[type="number"] {
+  width: 100%;
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+  padding: 8px 10px;
+  border: 1px solid var(--ink);
+  background: var(--paper);
+  color: inherit;
+}
+.quote-kicker { margin: 12px 0 0; color: var(--ink-soft); font-size: 13px; }
+.quote-label { margin: 8px 0 0; color: var(--ink-soft); font-size: 13px; }
+.quote-mark {
+  display: block;
+  margin: 2px 0 6px;
+  font-family: "Iowan Old Style", Palatino, "Songti SC", serif;
+  font-size: 48px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.03em;
+  line-height: 1;
+}
+.quote-asof { margin: 0 0 8px; font-size: 13px; }
+.quote-facts {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin: 0 0 8px;
+}
+.quote-facts div {
+  border-top: 1px solid var(--line);
+  padding-top: 6px;
+}
+.quote-facts dt { color: var(--ink-soft); font-size: 12px; }
+.quote-facts dd {
+  margin: 0;
+  font-family: "Iowan Old Style", Palatino, "Songti SC", serif;
+  font-size: 22px;
+  font-variant-numeric: tabular-nums;
+}
+.field-help { margin: 6px 0 0; font-size: 13px; }
+.ticket .row-actions { margin: 8px 0; }
+.preview { margin-top: 12px; font-variant-numeric: tabular-nums; }
+.preview div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 5px 0;
+  border-bottom: 1px solid var(--line);
+}
+.preview span { color: var(--ink-soft); }
+.form-error { min-height: 1.4em; margin: 8px 0 0; color: var(--red); font-size: 14px; }
+.submit {
+  width: 100%;
+  margin-top: 8px;
+  padding: 10px 12px;
+  font: inherit;
+  border: 1px solid var(--ink);
+  background: var(--green-deep);
+  color: var(--paper);
+  cursor: pointer;
+}
+.submit.is-short { background: var(--ink); }
+.submit.ghost { background: transparent; color: var(--ink); }
+.submit:disabled { opacity: 0.45; cursor: not-allowed; }
+.ticket.is-locked input:disabled { background: #f7f1e4; color: inherit; }
+.ticket.is-locked .row-actions button:disabled { opacity: 1; cursor: default; }
+.pos-card, .hist-card { border-top: 1px solid var(--line); padding: 12px 0 4px; }
+.pos-card:first-child, .hist-card:first-child { border-top: 0; padding-top: 0; }
+.pos-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px 12px;
+}
+.pos-head h3 { margin: 0; font-size: 18px; font-weight: 600; flex: 1 1 12em; min-width: 0; }
+.pos-facts {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px 16px;
+  margin: 10px 0 8px;
+}
+.pos-facts dt { margin: 0; color: var(--ink-soft); font-size: 12px; }
+.pos-facts dd {
+  margin: 0;
+  font-family: "Iowan Old Style", Palatino, "Songti SC", serif;
+  font-size: 22px;
+  font-variant-numeric: tabular-nums;
+}
+.hist-card p { margin: 4px 0; font-variant-numeric: tabular-nums; }
+.rules p { margin: 8px 0; }
+
 footer.colophon {
   max-width: 1120px;
   margin: 0 auto;
@@ -286,4 +461,11 @@ footer.colophon {
   table.board { display: block; overflow-x: auto; }
   .basket strong { font-size: 36px; }
   .kline-card svg { height: 240px; }
+  .account { grid-template-columns: 1fr 1fr; }
+  .trade-grid { grid-template-columns: 1fr; }
+  .quote-mark { font-size: 40px; }
+  .account strong { font-size: 22px; }
+  .pos-facts { grid-template-columns: 1fr 1fr; }
+  .pos-facts dd { font-size: 18px; }
+  .pos-head { align-items: flex-start; }
 }

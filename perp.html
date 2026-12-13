@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>模拟永续 · pe index</title>
+  <link rel="stylesheet" href="assets/site.css">
+</head>
+<body data-page="perp">
+  <header class="mast">
+    <div>
+      <p class="kicker" data-asof>2026-27 · 截止北京时间</p>
+      <h1>pe index</h1>
+    </div>
+    <nav>
+      <a href="index.html">排行</a>
+      <a href="perp.html" aria-current="page">模拟</a>
+      <a href="methodology.html">方法论</a>
+    </nav>
+  </header>
+  <main id="app"><p>正在读取指数…</p></main>
+  <footer class="colophon">模拟账户只存在这台浏览器里。标记价用已发布的表现指数，不改 <code>scripts/compute_indices.py</code>，也不连接交易所。</footer>
+  <script src="data/indices.js"></script>
+  <script src="assets/perp.js"></script>
+  <script src="assets/site.js"></script>
+</body>
+</html>
