@@ -373,7 +373,7 @@
         </article>
       </section>
       <p class="muted">表现综合指数从赛季初的 1,000 起步，跟踪进球、结果和红牌。成分股是 2026-27 赛季的 ${n} 支英超球队，除数是 ${n}。以后换队用新除数 = 旧除数 × 换后市值 / 换前市值，换人本身不推动指数。</p>
-      <p class="muted">俱乐部旁边的小图是表现指数走势，点开可看日K。旁边的「模拟」进入这支球队的模拟永续，用最近一次发布的表现指数当作标记价。</p>
+      <p class="muted">俱乐部旁边的小图是表现指数走势，点开可看日K。旁边的「永续」进入这支球队的模拟永续，用最近一次发布的表现指数当作标记价。</p>
       <div id="board"></div>
       <section class="panel">
         <h2>数据说明</h2>
@@ -387,7 +387,7 @@
       </tr></thead>
       <tbody>${rows.map((t) => `<tr>
         <td>${t.rankPerf}</td>
-        <td><div class="club-line"><a class="club" href="${teamLink(t)}"><b>${t.nameZh}</b><span>${t.nameEn}</span></a>${perfSpark(t)}<a class="sim-link" href="perp.html?id=${encodeURIComponent(t.id)}">模拟</a></div></td>
+        <td><div class="club-line"><a class="club" href="${teamLink(t)}"><b>${t.nameZh}</b><span>${t.nameEn}</span></a>${perfSpark(t)}<a class="sim-link" href="perp.html?id=${encodeURIComponent(t.id)}">永续</a></div></td>
         <td>${int(t.performance)}</td>
         <td>${sign(t.perfChangeLast, 0)}</td>
         <td>${sign(t.perfChangeSeason, 0)}</td>
