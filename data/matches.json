@@ -1,11 +1,11 @@
 {
   "season": "2026-27",
   "asOf": "2026-12-16",
-  "asOfTime": "2026-12-16 04:56",
+  "asOfTime": "2026-12-16 20:56",
   "timezone": "Asia/Shanghai",
-  "cutoffAt": "2026-12-15T20:56:11Z",
-  "cutoff": "Matches with a full-time result and kickoff before 2026-12-15T20:56:11Z (2026-12-16 04:56 Asia/Shanghai). Live and unplayed matches are excluded.",
-  "collectedAt": "2026-12-15T20:56:19Z",
+  "cutoffAt": "2026-12-16T12:56:40Z",
+  "cutoff": "Matches with a full-time result and kickoff before 2026-12-16T12:56:40Z (2026-12-16 20:56 Asia/Shanghai). Live and unplayed matches are excluded.",
+  "collectedAt": "2026-12-16T12:56:47Z",
   "teams": [
     {
       "id": "ARS",
@@ -345,12 +345,12 @@
     "note": "Checksum is the Premier League table after matches played on 6 December 2026, for kickoffs before 2026-12-07T00:00:00Z. Wikipedia cites the Premier League and lists every club on 14 games; ESPN shows the same records. The previous index's six clubs also match that day's Sky Sports table. Later finished league matches stay in the index and do not fail this check."
   },
   "summary": {
-    "matches": 235,
+    "matches": 236,
     "byCompetition": {
       "欧洲超级杯": 1,
       "社区盾": 1,
       "英超": 150,
-      "联赛杯": 30,
+      "联赛杯": 31,
       "欧冠": 30,
       "欧联": 18,
       "欧协联": 5
@@ -358,7 +358,7 @@
     "redsMissing": 0,
     "expectationMissing": 0,
     "expectationBySource": {
-      "polymarket": 230,
+      "polymarket": 231,
       "kalshi": 5
     }
   },
@@ -16625,6 +16625,75 @@
         "scopeNote": "胜平负市场价格按常规时间（含补时、不含加时和点球）结算；页面描述未单独改写时沿用这一足球三项盘惯例。",
         "titleHome": "Hull City AFC",
         "titleAway": "Tottenham Hotspur FC",
+        "venueAligned": true
+      }
+    },
+    {
+      "id": "401932185",
+      "kickoff": "2026-12-15T20:00:00Z",
+      "competitionSlug": "eng.league_cup",
+      "competitionZh": "联赛杯",
+      "competitionEn": "EFL Cup",
+      "kind": "domestic-cup",
+      "stage": "domestic-cup",
+      "knockoutTie": true,
+      "decided": true,
+      "home": {
+        "espnId": "382",
+        "code": "MCI",
+        "en": "Manchester City",
+        "zh": "曼城",
+        "goals": 5,
+        "pens": null
+      },
+      "away": {
+        "espnId": "387",
+        "code": null,
+        "en": "Bradford City",
+        "zh": "Bradford City",
+        "goals": 0,
+        "pens": null
+      },
+      "homeWinner": true,
+      "awayWinner": false,
+      "homeReds": 0,
+      "awayReds": 1,
+      "redsStatus": "recorded",
+      "redsNote": null,
+      "wentToExtraTime": false,
+      "decidedByPenalties": false,
+      "homeGoalsReg": 5,
+      "awayGoalsReg": 0,
+      "homeGoalsEt": 0,
+      "awayGoalsEt": 0,
+      "regulationKnown": true,
+      "statusName": "STATUS_FULL_TIME",
+      "scoreSource": "https://www.espn.com/soccer/match/_/gameId/401932185",
+      "scoreSourceName": "ESPN",
+      "tieId": "401932185",
+      "expectation": {
+        "status": "ok",
+        "source": "polymarket",
+        "sourceLabel": "Polymarket 开赛前最后一口价（价格历史 as_of 开球前 1 秒）",
+        "slug": "efl-mnc-bra-2026-12-15",
+        "eventUrl": "https://polymarket.com/event/efl-mnc-bra-2026-12-15",
+        "description": "In the upcoming EFL Cup (Carabao Cup) game between Manchester City FC and Bradford City AFC, originally scheduled for Tuesday, December 15, 2026 at 3:00 PM ET (as of creation of the first market related to the event):",
+        "questions": {
+          "home": "Will Manchester City FC win on 2026-12-15?",
+          "draw": "Will Manchester City FC vs. Bradford City AFC end in a draw?",
+          "away": "Will Bradford City AFC win on 2026-12-15?"
+        },
+        "pricedAt": "2026-12-15T19:59:57Z",
+        "rawHome": 0.865,
+        "rawDraw": 0.085,
+        "rawAway": 0.0325,
+        "pHome": 0.8804071246819338,
+        "pDraw": 0.08651399491094147,
+        "pAway": 0.03307888040712468,
+        "scope": "regulation",
+        "scopeNote": "胜平负市场价格按常规时间（含补时、不含加时和点球）结算；页面描述未单独改写时沿用这一足球三项盘惯例。",
+        "titleHome": "Manchester City FC",
+        "titleAway": "Bradford City AFC",
         "venueAligned": true
       }
     }

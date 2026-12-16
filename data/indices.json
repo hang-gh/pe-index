@@ -1,11 +1,11 @@
 {
   "season": "2026-27",
   "asOf": "2026-12-16",
-  "asOfTime": "2026-12-16 04:56",
-  "cutoffAt": "2026-12-15T20:56:11Z",
+  "asOfTime": "2026-12-16 20:56",
+  "cutoffAt": "2026-12-16T12:56:40Z",
   "timezone": "Asia/Shanghai",
-  "collectedAt": "2026-12-15T20:56:19Z",
-  "cutoff": "Matches with a full-time result and kickoff before 2026-12-15T20:56:11Z (2026-12-16 04:56 Asia/Shanghai). Live and unplayed matches are excluded.",
+  "collectedAt": "2026-12-16T12:56:47Z",
+  "cutoff": "Matches with a full-time result and kickoff before 2026-12-16T12:56:40Z (2026-12-16 20:56 Asia/Shanghai). Live and unplayed matches are excluded.",
   "bases": {
     "performance": 7500,
     "expectation": 1000,
@@ -232,12 +232,12 @@
     "note": "Checksum is the Premier League table after matches played on 6 December 2026, for kickoffs before 2026-12-07T00:00:00Z. Wikipedia cites the Premier League and lists every club on 14 games; ESPN shows the same records. The previous index's six clubs also match that day's Sky Sports table. Later finished league matches stay in the index and do not fail this check."
   },
   "summary": {
-    "matches": 235,
+    "matches": 236,
     "byCompetition": {
       "欧洲超级杯": 1,
       "社区盾": 1,
       "英超": 150,
-      "联赛杯": 30,
+      "联赛杯": 31,
       "欧冠": 30,
       "欧联": 18,
       "欧协联": 5
@@ -245,7 +245,7 @@
     "redsMissing": 0,
     "expectationMissing": 0,
     "expectationBySource": {
-      "polymarket": 230,
+      "polymarket": 231,
       "kalshi": 5
     }
   },
@@ -1163,7 +1163,7 @@
     },
     "expectation": {
       "label": "预期综合指数",
-      "current": 974.92,
+      "current": 975.08,
       "history": [
         {
           "kickoff": "2026-08-01T00:00:00Z",
@@ -2579,6 +2579,12 @@
           "label": "赫尔城 2-0 热刺",
           "matchId": "401879205",
           "value": 974.92
+        },
+        {
+          "kickoff": "2026-12-15T20:00:00Z",
+          "label": "曼城 5-0 Bradford City",
+          "matchId": "401932185",
+          "value": 975.08
         }
       ]
     }
@@ -5880,7 +5886,7 @@
       "nameZh": "曼城",
       "nameEn": "Manchester City",
       "performance": 7694,
-      "expectation": 941.47,
+      "expectation": 944.73,
       "history": [
         {
           "kickoff": "2026-08-01T00:00:00Z",
@@ -6949,7 +6955,7 @@
       "perfChangeLast": 0,
       "expChangeLast": -9.6,
       "perfChangeSeason": 194,
-      "expChangeSeason": -58.53,
+      "expChangeSeason": -55.27,
       "resultRecord": {
         "w": 8,
         "d": 4,
