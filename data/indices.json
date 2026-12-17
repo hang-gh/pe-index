@@ -1,11 +1,11 @@
 {
   "season": "2026-27",
-  "asOf": "2026-12-16",
-  "asOfTime": "2026-12-16 20:56",
-  "cutoffAt": "2026-12-16T12:56:40Z",
+  "asOf": "2026-12-17",
+  "asOfTime": "2026-12-17 15:51",
+  "cutoffAt": "2026-12-17T07:51:36Z",
   "timezone": "Asia/Shanghai",
-  "collectedAt": "2026-12-16T12:56:47Z",
-  "cutoff": "Matches with a full-time result and kickoff before 2026-12-16T12:56:40Z (2026-12-16 20:56 Asia/Shanghai). Live and unplayed matches are excluded.",
+  "collectedAt": "2026-12-17T07:51:42Z",
+  "cutoff": "Matches with a full-time result and kickoff before 2026-12-17T07:51:36Z (2026-12-17 15:51 Asia/Shanghai). Live and unplayed matches are excluded.",
   "bases": {
     "performance": 7500,
     "expectation": 1000,
@@ -23,7 +23,7 @@
       "champions_league_qualification": 60,
       "relegation": -80
     },
-    "note": "表现指数只计英超。联赛杯、足总杯、社区盾、欧冠、欧联、欧协联和欧洲超级杯不推动表现指数，也不再记淘汰赛晋级或出局。赛季末仍保留联赛冠军 +200、下赛季欧冠资格 +60、降级 −80，这三项都来自联赛结果。截至 2026-12-16，赛季还没结束，所以这一期都没有加上。国内杯赛冠军、欧联或欧协联冠军、欧冠冠军不再计入表现指数。"
+    "note": "表现指数只计英超。联赛杯、足总杯、社区盾、欧冠、欧联、欧协联和欧洲超级杯不推动表现指数，也不再记淘汰赛晋级或出局。赛季末仍保留联赛冠军 +200、下赛季欧冠资格 +60、降级 −80，这三项都来自联赛结果。截至 2026-12-17，赛季还没结束，所以这一期都没有加上。国内杯赛冠军、欧联或欧协联冠军、欧冠冠军不再计入表现指数。"
   },
   "verification": {
     "ok": true,
@@ -232,12 +232,12 @@
     "note": "Checksum is the Premier League table after matches played on 6 December 2026, for kickoffs before 2026-12-07T00:00:00Z. Wikipedia cites the Premier League and lists every club on 14 games; ESPN shows the same records. The previous index's six clubs also match that day's Sky Sports table. Later finished league matches stay in the index and do not fail this check."
   },
   "summary": {
-    "matches": 236,
+    "matches": 238,
     "byCompetition": {
       "欧洲超级杯": 1,
       "社区盾": 1,
       "英超": 150,
-      "联赛杯": 31,
+      "联赛杯": 33,
       "欧冠": 30,
       "欧联": 18,
       "欧协联": 5
@@ -245,7 +245,7 @@
     "redsMissing": 0,
     "expectationMissing": 0,
     "expectationBySource": {
-      "polymarket": 231,
+      "polymarket": 233,
       "kalshi": 5
     }
   },
@@ -1163,7 +1163,7 @@
     },
     "expectation": {
       "label": "预期综合指数",
-      "current": 975.08,
+      "current": 975.11,
       "history": [
         {
           "kickoff": "2026-08-01T00:00:00Z",
@@ -2585,6 +2585,18 @@
           "label": "曼城 5-0 Bradford City",
           "matchId": "401932185",
           "value": 975.08
+        },
+        {
+          "kickoff": "2026-12-16T19:30:00Z",
+          "label": "水晶宫 1-0 桑德兰",
+          "matchId": "401932163",
+          "value": 975.13
+        },
+        {
+          "kickoff": "2026-12-16T20:00:00Z",
+          "label": "利物浦 4-2 伯恩茅斯",
+          "matchId": "401932187",
+          "value": 975.11
         }
       ]
     }
@@ -3713,7 +3725,7 @@
         "l": 1
       },
       "rankPerf": 1,
-      "rankExp": 3
+      "rankExp": 2
     },
     {
       "id": "BHA",
@@ -6962,7 +6974,7 @@
         "l": 3
       },
       "rankPerf": 4,
-      "rankExp": 14
+      "rankExp": 15
     },
     {
       "id": "HUL",
@@ -9135,7 +9147,7 @@
       "nameZh": "利物浦",
       "nameEn": "Liverpool",
       "performance": 7632,
-      "expectation": 996.58,
+      "expectation": 1009.57,
       "history": [
         {
           "kickoff": "2026-08-01T00:00:00Z",
@@ -10204,14 +10216,14 @@
       "perfChangeLast": 2,
       "expChangeLast": -7.31,
       "perfChangeSeason": 132,
-      "expChangeSeason": -3.42,
+      "expChangeSeason": 9.57,
       "resultRecord": {
         "w": 7,
         "d": 5,
         "l": 3
       },
       "rankPerf": 7,
-      "rankExp": 9
+      "rankExp": 7
     },
     {
       "id": "AVL",
@@ -12377,14 +12389,14 @@
         "l": 6
       },
       "rankPerf": 9,
-      "rankExp": 8
+      "rankExp": 9
     },
     {
       "id": "BOU",
       "nameZh": "伯恩茅斯",
       "nameEn": "AFC Bournemouth",
       "performance": 7532,
-      "expectation": 1043.96,
+      "expectation": 1030.73,
       "history": [
         {
           "kickoff": "2026-08-01T00:00:00Z",
@@ -13453,14 +13465,14 @@
       "perfChangeLast": -44,
       "expChangeLast": -10.85,
       "perfChangeSeason": 32,
-      "expChangeSeason": 43.96,
+      "expChangeSeason": 30.73,
       "resultRecord": {
         "w": 6,
         "d": 4,
         "l": 5
       },
       "rankPerf": 10,
-      "rankExp": 2
+      "rankExp": 3
     },
     {
       "id": "NEW",
@@ -16709,7 +16721,7 @@
         "l": 5
       },
       "rankPerf": 13,
-      "rankExp": 7
+      "rankExp": 8
     },
     {
       "id": "NFO",
@@ -18882,7 +18894,7 @@
       "nameZh": "桑德兰",
       "nameEn": "Sunderland",
       "performance": 7294,
-      "expectation": 936.54,
+      "expectation": 923.6,
       "history": [
         {
           "kickoff": "2026-08-01T00:00:00Z",
@@ -19951,14 +19963,14 @@
       "perfChangeLast": 0,
       "expChangeLast": -1.66,
       "perfChangeSeason": -206,
-      "expChangeSeason": -63.46,
+      "expChangeSeason": -76.4,
       "resultRecord": {
         "w": 3,
         "d": 4,
         "l": 8
       },
       "rankPerf": 16,
-      "rankExp": 15
+      "rankExp": 17
     },
     {
       "id": "IPS",
@@ -23214,7 +23226,7 @@
       "nameZh": "水晶宫",
       "nameEn": "Crystal Palace",
       "performance": 7206,
-      "expectation": 931.64,
+      "expectation": 945.52,
       "history": [
         {
           "kickoff": "2026-08-01T00:00:00Z",
@@ -24283,14 +24295,14 @@
       "perfChangeLast": 28,
       "expChangeLast": 16.43,
       "perfChangeSeason": -294,
-      "expChangeSeason": -68.36,
+      "expChangeSeason": -54.48,
       "resultRecord": {
         "w": 3,
         "d": 2,
         "l": 10
       },
       "rankPerf": 20,
-      "rankExp": 17
+      "rankExp": 14
     }
   ]
 }

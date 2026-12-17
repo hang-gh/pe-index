@@ -1,11 +1,11 @@
 {
   "season": "2026-27",
-  "asOf": "2026-12-16",
-  "asOfTime": "2026-12-16 20:56",
+  "asOf": "2026-12-17",
+  "asOfTime": "2026-12-17 15:51",
   "timezone": "Asia/Shanghai",
-  "cutoffAt": "2026-12-16T12:56:40Z",
-  "cutoff": "Matches with a full-time result and kickoff before 2026-12-16T12:56:40Z (2026-12-16 20:56 Asia/Shanghai). Live and unplayed matches are excluded.",
-  "collectedAt": "2026-12-16T12:56:47Z",
+  "cutoffAt": "2026-12-17T07:51:36Z",
+  "cutoff": "Matches with a full-time result and kickoff before 2026-12-17T07:51:36Z (2026-12-17 15:51 Asia/Shanghai). Live and unplayed matches are excluded.",
+  "collectedAt": "2026-12-17T07:51:42Z",
   "teams": [
     {
       "id": "ARS",
@@ -345,12 +345,12 @@
     "note": "Checksum is the Premier League table after matches played on 6 December 2026, for kickoffs before 2026-12-07T00:00:00Z. Wikipedia cites the Premier League and lists every club on 14 games; ESPN shows the same records. The previous index's six clubs also match that day's Sky Sports table. Later finished league matches stay in the index and do not fail this check."
   },
   "summary": {
-    "matches": 236,
+    "matches": 238,
     "byCompetition": {
       "欧洲超级杯": 1,
       "社区盾": 1,
       "英超": 150,
-      "联赛杯": 31,
+      "联赛杯": 33,
       "欧冠": 30,
       "欧联": 18,
       "欧协联": 5
@@ -358,7 +358,7 @@
     "redsMissing": 0,
     "expectationMissing": 0,
     "expectationBySource": {
-      "polymarket": 231,
+      "polymarket": 233,
       "kalshi": 5
     }
   },
@@ -16694,6 +16694,144 @@
         "scopeNote": "胜平负市场价格按常规时间（含补时、不含加时和点球）结算；页面描述未单独改写时沿用这一足球三项盘惯例。",
         "titleHome": "Manchester City FC",
         "titleAway": "Bradford City AFC",
+        "venueAligned": true
+      }
+    },
+    {
+      "id": "401932163",
+      "kickoff": "2026-12-16T19:30:00Z",
+      "competitionSlug": "eng.league_cup",
+      "competitionZh": "联赛杯",
+      "competitionEn": "EFL Cup",
+      "kind": "domestic-cup",
+      "stage": "domestic-cup",
+      "knockoutTie": true,
+      "decided": true,
+      "home": {
+        "espnId": "384",
+        "code": "CRY",
+        "en": "Crystal Palace",
+        "zh": "水晶宫",
+        "goals": 1,
+        "pens": null
+      },
+      "away": {
+        "espnId": "366",
+        "code": "SUN",
+        "en": "Sunderland",
+        "zh": "桑德兰",
+        "goals": 0,
+        "pens": null
+      },
+      "homeWinner": true,
+      "awayWinner": false,
+      "homeReds": 0,
+      "awayReds": 0,
+      "redsStatus": "recorded",
+      "redsNote": null,
+      "wentToExtraTime": false,
+      "decidedByPenalties": false,
+      "homeGoalsReg": 1,
+      "awayGoalsReg": 0,
+      "homeGoalsEt": 0,
+      "awayGoalsEt": 0,
+      "regulationKnown": true,
+      "statusName": "STATUS_FULL_TIME",
+      "scoreSource": "https://www.espn.com/soccer/match/_/gameId/401932163",
+      "scoreSourceName": "ESPN",
+      "tieId": "401932163",
+      "expectation": {
+        "status": "ok",
+        "source": "polymarket",
+        "sourceLabel": "Polymarket 开赛前最后一口价（价格历史 as_of 开球前 1 秒）",
+        "slug": "efl-cry-sun-2026-12-16",
+        "eventUrl": "https://polymarket.com/event/efl-cry-sun-2026-12-16",
+        "description": "In the upcoming EFL Cup (Carabao Cup) game between Crystal Palace FC and Sunderland AFC, originally scheduled for Wednesday, December 16, 2026 at 2:30 PM ET (as of creation of the first market related to the event):",
+        "questions": {
+          "home": "Will Crystal Palace FC win on 2026-12-16?",
+          "draw": "Will Crystal Palace FC vs. Sunderland AFC end in a draw?",
+          "away": "Will Sunderland AFC win on 2026-12-16?"
+        },
+        "pricedAt": "2026-12-16T19:29:10Z",
+        "rawHome": 0.445,
+        "rawDraw": 0.275,
+        "rawAway": 0.285,
+        "pHome": 0.44278606965174133,
+        "pDraw": 0.27363184079601993,
+        "pAway": 0.2835820895522388,
+        "scope": "regulation",
+        "scopeNote": "胜平负市场价格按常规时间（含补时、不含加时和点球）结算；页面描述未单独改写时沿用这一足球三项盘惯例。",
+        "titleHome": "Crystal Palace FC",
+        "titleAway": "Sunderland AFC",
+        "venueAligned": true
+      }
+    },
+    {
+      "id": "401932187",
+      "kickoff": "2026-12-16T20:00:00Z",
+      "competitionSlug": "eng.league_cup",
+      "competitionZh": "联赛杯",
+      "competitionEn": "EFL Cup",
+      "kind": "domestic-cup",
+      "stage": "domestic-cup",
+      "knockoutTie": true,
+      "decided": true,
+      "home": {
+        "espnId": "364",
+        "code": "LIV",
+        "en": "Liverpool",
+        "zh": "利物浦",
+        "goals": 4,
+        "pens": null
+      },
+      "away": {
+        "espnId": "349",
+        "code": "BOU",
+        "en": "AFC Bournemouth",
+        "zh": "伯恩茅斯",
+        "goals": 2,
+        "pens": null
+      },
+      "homeWinner": true,
+      "awayWinner": false,
+      "homeReds": 0,
+      "awayReds": 0,
+      "redsStatus": "recorded",
+      "redsNote": null,
+      "wentToExtraTime": false,
+      "decidedByPenalties": false,
+      "homeGoalsReg": 4,
+      "awayGoalsReg": 2,
+      "homeGoalsEt": 0,
+      "awayGoalsEt": 0,
+      "regulationKnown": true,
+      "statusName": "STATUS_FULL_TIME",
+      "scoreSource": "https://www.espn.com/soccer/match/_/gameId/401932187",
+      "scoreSourceName": "ESPN",
+      "tieId": "401932187",
+      "expectation": {
+        "status": "ok",
+        "source": "polymarket",
+        "sourceLabel": "Polymarket 开赛前最后一口价（价格历史 as_of 开球前 1 秒）",
+        "slug": "efl-liv-bor-2026-12-16",
+        "eventUrl": "https://polymarket.com/event/efl-liv-bor-2026-12-16",
+        "description": "In the upcoming EFL Cup (Carabao Cup) game between Liverpool FC and AFC Bournemouth, originally scheduled for Wednesday, December 16, 2026 at 3:00 PM ET (as of creation of the first market related to the event):",
+        "questions": {
+          "home": "Will Liverpool FC win on 2026-12-16?",
+          "draw": "Will Liverpool FC vs. AFC Bournemouth end in a draw?",
+          "away": "Will AFC Bournemouth win on 2026-12-16?"
+        },
+        "pricedAt": "2026-12-16T19:59:10Z",
+        "rawHome": 0.475,
+        "rawDraw": 0.245,
+        "rawAway": 0.285,
+        "pHome": 0.472636815920398,
+        "pDraw": 0.2437810945273632,
+        "pAway": 0.2835820895522388,
+        "scope": "regulation",
+        "scopeNote": "胜平负市场价格按常规时间（含补时、不含加时和点球）结算；页面描述未单独改写时沿用这一足球三项盘惯例。",
+        "titleHome": "Liverpool FC",
+        "titleAway": "AFC Bournemouth",
         "venueAligned": true
       }
     }
