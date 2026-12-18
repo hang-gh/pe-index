@@ -1,11 +1,11 @@
 {
   "season": "2026-27",
-  "asOf": "2026-12-17",
-  "asOfTime": "2026-12-17 15:51",
+  "asOf": "2026-12-18",
+  "asOfTime": "2026-12-18 15:26",
   "timezone": "Asia/Shanghai",
-  "cutoffAt": "2026-12-17T07:51:36Z",
-  "cutoff": "Matches with a full-time result and kickoff before 2026-12-17T07:51:36Z (2026-12-17 15:51 Asia/Shanghai). Live and unplayed matches are excluded.",
-  "collectedAt": "2026-12-17T07:51:42Z",
+  "cutoffAt": "2026-12-18T07:26:08Z",
+  "cutoff": "Matches with a full-time result and kickoff before 2026-12-18T07:26:08Z (2026-12-18 15:26 Asia/Shanghai). Live and unplayed matches are excluded.",
+  "collectedAt": "2026-12-18T07:26:13Z",
   "teams": [
     {
       "id": "ARS",
@@ -345,20 +345,20 @@
     "note": "Checksum is the Premier League table after matches played on 6 December 2026, for kickoffs before 2026-12-07T00:00:00Z. Wikipedia cites the Premier League and lists every club on 14 games; ESPN shows the same records. The previous index's six clubs also match that day's Sky Sports table. Later finished league matches stay in the index and do not fail this check."
   },
   "summary": {
-    "matches": 238,
+    "matches": 240,
     "byCompetition": {
       "欧洲超级杯": 1,
       "社区盾": 1,
       "英超": 150,
-      "联赛杯": 33,
+      "联赛杯": 34,
       "欧冠": 30,
       "欧联": 18,
-      "欧协联": 5
+      "欧协联": 6
     },
     "redsMissing": 0,
     "expectationMissing": 0,
     "expectationBySource": {
-      "polymarket": 233,
+      "polymarket": 235,
       "kalshi": 5
     }
   },
@@ -16832,6 +16832,144 @@
         "scopeNote": "胜平负市场价格按常规时间（含补时、不含加时和点球）结算；页面描述未单独改写时沿用这一足球三项盘惯例。",
         "titleHome": "Liverpool FC",
         "titleAway": "AFC Bournemouth",
+        "venueAligned": true
+      }
+    },
+    {
+      "id": "401915616",
+      "kickoff": "2026-12-17T20:00:00Z",
+      "competitionSlug": "uefa.europa.conf",
+      "competitionZh": "欧协联",
+      "competitionEn": "UEFA Conference League",
+      "kind": "uefa",
+      "stage": "league-phase",
+      "knockoutTie": false,
+      "decided": false,
+      "home": {
+        "espnId": "443",
+        "code": null,
+        "en": "Panathinaikos",
+        "zh": "Panathinaikos",
+        "goals": 1,
+        "pens": null
+      },
+      "away": {
+        "espnId": "331",
+        "code": "BHA",
+        "en": "Brighton & Hove Albion",
+        "zh": "布莱顿",
+        "goals": 1,
+        "pens": null
+      },
+      "homeWinner": false,
+      "awayWinner": false,
+      "homeReds": 0,
+      "awayReds": 0,
+      "redsStatus": "recorded",
+      "redsNote": null,
+      "wentToExtraTime": false,
+      "decidedByPenalties": false,
+      "homeGoalsReg": 1,
+      "awayGoalsReg": 1,
+      "homeGoalsEt": 0,
+      "awayGoalsEt": 0,
+      "regulationKnown": true,
+      "statusName": "STATUS_FULL_TIME",
+      "scoreSource": "https://www.espn.com/soccer/match/_/gameId/401915616",
+      "scoreSourceName": "ESPN",
+      "tieId": null,
+      "expectation": {
+        "status": "ok",
+        "source": "polymarket",
+        "sourceLabel": "Polymarket 开赛前最后一口价（价格历史 as_of 开球前 1 秒）",
+        "slug": "col-pao-bha-2026-12-17",
+        "eventUrl": "https://polymarket.com/event/col-pao-bha-2026-12-17",
+        "description": "In the upcoming UEFA Europa Conference League game between Panathinaikós AO and Brighton & Hove Albion FC, originally scheduled for Thursday, December 17, 2026 at 3:00 PM ET (as of creation of the first market related to the event):",
+        "questions": {
+          "home": "Will Panathinaikós AO win on 2026-12-17?",
+          "draw": "Will Panathinaikós AO vs. Brighton & Hove Albion FC end in a draw?",
+          "away": "Will Brighton & Hove Albion FC win on 2026-12-17?"
+        },
+        "pricedAt": "2026-12-17T19:59:10Z",
+        "rawHome": 0.215,
+        "rawDraw": 0.245,
+        "rawAway": 0.545,
+        "pHome": 0.21393034825870644,
+        "pDraw": 0.24378109452736316,
+        "pAway": 0.5422885572139303,
+        "scope": "regulation",
+        "scopeNote": "胜平负市场价格按常规时间（含补时、不含加时和点球）结算；页面描述未单独改写时沿用这一足球三项盘惯例。",
+        "titleHome": "Panathinaikós AO",
+        "titleAway": "Brighton & Hove Albion FC",
+        "venueAligned": true
+      }
+    },
+    {
+      "id": "401932186",
+      "kickoff": "2026-12-17T20:00:00Z",
+      "competitionSlug": "eng.league_cup",
+      "competitionZh": "联赛杯",
+      "competitionEn": "EFL Cup",
+      "kind": "domestic-cup",
+      "stage": "domestic-cup",
+      "knockoutTie": true,
+      "decided": true,
+      "home": {
+        "espnId": "3891",
+        "code": null,
+        "en": "Fleetwood Town",
+        "zh": "弗利特伍德",
+        "goals": 0,
+        "pens": null
+      },
+      "away": {
+        "espnId": "368",
+        "code": "EVE",
+        "en": "Everton",
+        "zh": "埃弗顿",
+        "goals": 4,
+        "pens": null
+      },
+      "homeWinner": false,
+      "awayWinner": true,
+      "homeReds": 0,
+      "awayReds": 0,
+      "redsStatus": "recorded",
+      "redsNote": null,
+      "wentToExtraTime": false,
+      "decidedByPenalties": false,
+      "homeGoalsReg": 0,
+      "awayGoalsReg": 4,
+      "homeGoalsEt": 0,
+      "awayGoalsEt": 0,
+      "regulationKnown": true,
+      "statusName": "STATUS_FULL_TIME",
+      "scoreSource": "https://www.espn.com/soccer/match/_/gameId/401932186",
+      "scoreSourceName": "ESPN",
+      "tieId": "401932186",
+      "expectation": {
+        "status": "ok",
+        "source": "polymarket",
+        "sourceLabel": "Polymarket 开赛前最后一口价（价格历史 as_of 开球前 1 秒）",
+        "slug": "efl-fle-eve-2026-12-17",
+        "eventUrl": "https://polymarket.com/event/efl-fle-eve-2026-12-17",
+        "description": "In the upcoming EFL Cup (Carabao Cup) game between Fleetwood Town FC and Everton FC, originally scheduled for Thursday, December 17, 2026 at 3:00 PM ET (as of creation of the first market related to the event):",
+        "questions": {
+          "home": "Will Fleetwood Town FC win on 2026-12-17?",
+          "draw": "Will Fleetwood Town FC vs. Everton FC end in a draw?",
+          "away": "Will Everton FC win on 2026-12-17?"
+        },
+        "pricedAt": "2026-12-17T19:59:10Z",
+        "rawHome": 0.065,
+        "rawDraw": 0.145,
+        "rawAway": 0.795,
+        "pHome": 0.06467661691542288,
+        "pDraw": 0.1442786069651741,
+        "pAway": 0.7910447761194029,
+        "scope": "regulation",
+        "scopeNote": "胜平负市场价格按常规时间（含补时、不含加时和点球）结算；页面描述未单独改写时沿用这一足球三项盘惯例。",
+        "titleHome": "Fleetwood Town FC",
+        "titleAway": "Everton FC",
         "venueAligned": true
       }
     }

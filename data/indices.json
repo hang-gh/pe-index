@@ -1,11 +1,11 @@
 {
   "season": "2026-27",
-  "asOf": "2026-12-17",
-  "asOfTime": "2026-12-17 15:51",
-  "cutoffAt": "2026-12-17T07:51:36Z",
+  "asOf": "2026-12-18",
+  "asOfTime": "2026-12-18 15:26",
+  "cutoffAt": "2026-12-18T07:26:08Z",
   "timezone": "Asia/Shanghai",
-  "collectedAt": "2026-12-17T07:51:42Z",
-  "cutoff": "Matches with a full-time result and kickoff before 2026-12-17T07:51:36Z (2026-12-17 15:51 Asia/Shanghai). Live and unplayed matches are excluded.",
+  "collectedAt": "2026-12-18T07:26:13Z",
+  "cutoff": "Matches with a full-time result and kickoff before 2026-12-18T07:26:08Z (2026-12-18 15:26 Asia/Shanghai). Live and unplayed matches are excluded.",
   "bases": {
     "performance": 7500,
     "expectation": 1000,
@@ -23,7 +23,7 @@
       "champions_league_qualification": 60,
       "relegation": -80
     },
-    "note": "表现指数只计英超。联赛杯、足总杯、社区盾、欧冠、欧联、欧协联和欧洲超级杯不推动表现指数，也不再记淘汰赛晋级或出局。赛季末仍保留联赛冠军 +200、下赛季欧冠资格 +60、降级 −80，这三项都来自联赛结果。截至 2026-12-17，赛季还没结束，所以这一期都没有加上。国内杯赛冠军、欧联或欧协联冠军、欧冠冠军不再计入表现指数。"
+    "note": "表现指数只计英超。联赛杯、足总杯、社区盾、欧冠、欧联、欧协联和欧洲超级杯不推动表现指数，也不再记淘汰赛晋级或出局。赛季末仍保留联赛冠军 +200、下赛季欧冠资格 +60、降级 −80，这三项都来自联赛结果。截至 2026-12-18，赛季还没结束，所以这一期都没有加上。国内杯赛冠军、欧联或欧协联冠军、欧冠冠军不再计入表现指数。"
   },
   "verification": {
     "ok": true,
@@ -232,20 +232,20 @@
     "note": "Checksum is the Premier League table after matches played on 6 December 2026, for kickoffs before 2026-12-07T00:00:00Z. Wikipedia cites the Premier League and lists every club on 14 games; ESPN shows the same records. The previous index's six clubs also match that day's Sky Sports table. Later finished league matches stay in the index and do not fail this check."
   },
   "summary": {
-    "matches": 238,
+    "matches": 240,
     "byCompetition": {
       "欧洲超级杯": 1,
       "社区盾": 1,
       "英超": 150,
-      "联赛杯": 33,
+      "联赛杯": 34,
       "欧冠": 30,
       "欧联": 18,
-      "欧协联": 5
+      "欧协联": 6
     },
     "redsMissing": 0,
     "expectationMissing": 0,
     "expectationBySource": {
-      "polymarket": 233,
+      "polymarket": 235,
       "kalshi": 5
     }
   },
@@ -1163,7 +1163,7 @@
     },
     "expectation": {
       "label": "预期综合指数",
-      "current": 975.11,
+      "current": 974.97,
       "history": [
         {
           "kickoff": "2026-08-01T00:00:00Z",
@@ -2597,6 +2597,18 @@
           "label": "利物浦 4-2 伯恩茅斯",
           "matchId": "401932187",
           "value": 975.11
+        },
+        {
+          "kickoff": "2026-12-17T20:00:00Z",
+          "label": "Panathinaikos 1-1 布莱顿",
+          "matchId": "401915616",
+          "value": 974.69
+        },
+        {
+          "kickoff": "2026-12-17T20:00:00Z",
+          "label": "弗利特伍德 0-4 埃弗顿",
+          "matchId": "401932186",
+          "value": 974.97
         }
       ]
     }
@@ -3732,7 +3744,7 @@
       "nameZh": "布莱顿",
       "nameEn": "Brighton & Hove Albion",
       "performance": 7738,
-      "expectation": 1029.46,
+      "expectation": 1021.05,
       "history": [
         {
           "kickoff": "2026-08-01T00:00:00Z",
@@ -4801,14 +4813,14 @@
       "perfChangeLast": 28,
       "expChangeLast": 11.49,
       "perfChangeSeason": 238,
-      "expChangeSeason": 29.46,
+      "expChangeSeason": 21.05,
       "resultRecord": {
         "w": 8,
         "d": 3,
         "l": 4
       },
       "rankPerf": 2,
-      "rankExp": 4
+      "rankExp": 5
     },
     {
       "id": "BRE",
@@ -9140,7 +9152,7 @@
         "l": 3
       },
       "rankPerf": 6,
-      "rankExp": 5
+      "rankExp": 4
     },
     {
       "id": "LIV",
@@ -15645,7 +15657,7 @@
       "nameZh": "埃弗顿",
       "nameEn": "Everton",
       "performance": 7450,
-      "expectation": 1002.1,
+      "expectation": 1007.72,
       "history": [
         {
           "kickoff": "2026-08-01T00:00:00Z",
@@ -16714,7 +16726,7 @@
       "perfChangeLast": -28,
       "expChangeLast": -11.34,
       "perfChangeSeason": -50,
-      "expChangeSeason": 2.1,
+      "expChangeSeason": 7.72,
       "resultRecord": {
         "w": 4,
         "d": 6,
