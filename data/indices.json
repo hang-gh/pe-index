@@ -1,11 +1,11 @@
 {
   "season": "2026-27",
-  "asOf": "2026-12-18",
-  "asOfTime": "2026-12-18 15:26",
-  "cutoffAt": "2026-12-18T07:26:08Z",
+  "asOf": "2026-12-19",
+  "asOfTime": "2026-12-19 15:07",
+  "cutoffAt": "2026-12-19T07:07:59Z",
   "timezone": "Asia/Shanghai",
-  "collectedAt": "2026-12-18T07:26:13Z",
-  "cutoff": "Matches with a full-time result and kickoff before 2026-12-18T07:26:08Z (2026-12-18 15:26 Asia/Shanghai). Live and unplayed matches are excluded.",
+  "collectedAt": "2026-12-19T07:08:06Z",
+  "cutoff": "Matches with a full-time result and kickoff before 2026-12-19T07:07:59Z (2026-12-19 15:07 Asia/Shanghai). Live and unplayed matches are excluded.",
   "bases": {
     "performance": 7500,
     "expectation": 1000,
@@ -23,7 +23,7 @@
       "champions_league_qualification": 60,
       "relegation": -80
     },
-    "note": "表现指数只计英超。联赛杯、足总杯、社区盾、欧冠、欧联、欧协联和欧洲超级杯不推动表现指数，也不再记淘汰赛晋级或出局。赛季末仍保留联赛冠军 +200、下赛季欧冠资格 +60、降级 −80，这三项都来自联赛结果。截至 2026-12-18，赛季还没结束，所以这一期都没有加上。国内杯赛冠军、欧联或欧协联冠军、欧冠冠军不再计入表现指数。"
+    "note": "表现指数只计英超。联赛杯、足总杯、社区盾、欧冠、欧联、欧协联和欧洲超级杯不推动表现指数，也不再记淘汰赛晋级或出局。赛季末仍保留联赛冠军 +200、下赛季欧冠资格 +60、降级 −80，这三项都来自联赛结果。截至 2026-12-19，赛季还没结束，所以这一期都没有加上。国内杯赛冠军、欧联或欧协联冠军、欧冠冠军不再计入表现指数。"
   },
   "verification": {
     "ok": true,
