@@ -1,11 +1,11 @@
 {
   "season": "2026-27",
-  "asOf": "2026-12-21",
-  "asOfTime": "2026-12-21 15:59",
+  "asOf": "2026-12-22",
+  "asOfTime": "2026-12-22 16:06",
   "timezone": "Asia/Shanghai",
-  "cutoffAt": "2026-12-21T07:59:50Z",
-  "cutoff": "Matches with a full-time result and kickoff before 2026-12-21T07:59:50Z (2026-12-21 15:59 Asia/Shanghai). Live and unplayed matches are excluded.",
-  "collectedAt": "2026-12-21T07:59:54Z",
+  "cutoffAt": "2026-12-22T08:06:30Z",
+  "cutoff": "Matches with a full-time result and kickoff before 2026-12-22T08:06:30Z (2026-12-22 16:06 Asia/Shanghai). Live and unplayed matches are excluded.",
+  "collectedAt": "2026-12-22T08:06:35Z",
   "teams": [
     {
       "id": "ARS",
@@ -322,7 +322,7 @@
         "mp": 14
       }
     },
-    "laterMatches": 19,
+    "laterMatches": 20,
     "laterMatchIds": [
       "401878743",
       "401878744",
@@ -342,7 +342,8 @@
       "401878738",
       "401878739",
       "401879198",
-      "401879204"
+      "401879204",
+      "401879202"
     ],
     "expectedSource": "https://en.wikipedia.org/wiki/2026%E2%80%9327_Premier_League",
     "expectedSources": [
@@ -354,11 +355,11 @@
     "note": "Checksum is the Premier League table after matches played on 6 December 2026, for kickoffs before 2026-12-07T00:00:00Z. Wikipedia cites the Premier League and lists every club on 14 games; ESPN shows the same records. The previous index's six clubs also match that day's Sky Sports table. Later finished league matches stay in the index and do not fail this check."
   },
   "summary": {
-    "matches": 249,
+    "matches": 250,
     "byCompetition": {
       "欧洲超级杯": 1,
       "社区盾": 1,
-      "英超": 159,
+      "英超": 160,
       "联赛杯": 34,
       "欧冠": 30,
       "欧联": 18,
@@ -367,7 +368,7 @@
     "redsMissing": 0,
     "expectationMissing": 0,
     "expectationBySource": {
-      "polymarket": 244,
+      "polymarket": 245,
       "kalshi": 5
     }
   },
@@ -17600,6 +17601,75 @@
         "scopeNote": "胜平负市场价格按常规时间（含补时、不含加时和点球）结算；页面描述未单独改写时沿用这一足球三项盘惯例。",
         "titleHome": "Arsenal FC",
         "titleAway": "Manchester United FC",
+        "venueAligned": true
+      }
+    },
+    {
+      "id": "401879202",
+      "kickoff": "2026-12-21T20:00:00Z",
+      "competitionSlug": "eng.1",
+      "competitionZh": "英超",
+      "competitionEn": "Premier League",
+      "kind": "league",
+      "stage": "league",
+      "knockoutTie": false,
+      "decided": false,
+      "home": {
+        "espnId": "363",
+        "code": "CHE",
+        "en": "Chelsea",
+        "zh": "切尔西",
+        "goals": 0,
+        "pens": null
+      },
+      "away": {
+        "espnId": "362",
+        "code": "AVL",
+        "en": "Aston Villa",
+        "zh": "阿斯顿维拉",
+        "goals": 2,
+        "pens": null
+      },
+      "homeWinner": false,
+      "awayWinner": true,
+      "homeReds": 0,
+      "awayReds": 1,
+      "redsStatus": "recorded",
+      "redsNote": null,
+      "wentToExtraTime": false,
+      "decidedByPenalties": false,
+      "homeGoalsReg": 0,
+      "awayGoalsReg": 2,
+      "homeGoalsEt": 0,
+      "awayGoalsEt": 0,
+      "regulationKnown": true,
+      "statusName": "STATUS_FULL_TIME",
+      "scoreSource": "https://www.espn.com/soccer/match/_/gameId/401879202",
+      "scoreSourceName": "ESPN",
+      "tieId": null,
+      "expectation": {
+        "status": "ok",
+        "source": "polymarket",
+        "sourceLabel": "Polymarket 开赛前最后一口价（价格历史 as_of 开球前 1 秒）",
+        "slug": "epl-che-ast-2026-12-21",
+        "eventUrl": "https://polymarket.com/event/epl-che-ast-2026-12-21",
+        "description": "In the upcoming Premier League game between Chelsea FC and Aston Villa FC, originally scheduled for Monday, December 21, 2026 at 3:00 PM ET (as of creation of the first market related to the event):",
+        "questions": {
+          "home": "Will Chelsea FC win on 2026-12-21?",
+          "draw": "Will Chelsea FC vs. Aston Villa FC end in a draw?",
+          "away": "Will Aston Villa FC win on 2026-12-21?"
+        },
+        "pricedAt": "2026-12-21T19:59:10Z",
+        "rawHome": 0.475,
+        "rawDraw": 0.255,
+        "rawAway": 0.275,
+        "pHome": 0.472636815920398,
+        "pDraw": 0.2537313432835821,
+        "pAway": 0.27363184079601993,
+        "scope": "regulation",
+        "scopeNote": "胜平负市场价格按常规时间（含补时、不含加时和点球）结算；页面描述未单独改写时沿用这一足球三项盘惯例。",
+        "titleHome": "Chelsea FC",
+        "titleAway": "Aston Villa FC",
         "venueAligned": true
       }
     }
