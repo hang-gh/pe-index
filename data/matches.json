@@ -1,11 +1,11 @@
 {
   "season": "2026-27",
-  "asOf": "2027-01-01",
-  "asOfTime": "2027-01-01 16:58",
+  "asOf": "2027-01-02",
+  "asOfTime": "2027-01-02 16:37",
   "timezone": "Asia/Shanghai",
-  "cutoffAt": "2027-01-01T08:58:12Z",
-  "cutoff": "Matches with a full-time result and kickoff before 2027-01-01T08:58:12Z (2027-01-01 16:58 Asia/Shanghai). Live and unplayed matches are excluded.",
-  "collectedAt": "2027-01-01T08:58:16Z",
+  "cutoffAt": "2027-01-02T08:37:27Z",
+  "cutoff": "Matches with a full-time result and kickoff before 2027-01-02T08:37:27Z (2027-01-02 16:37 Asia/Shanghai). Live and unplayed matches are excluded.",
+  "collectedAt": "2027-01-02T08:37:35Z",
   "teams": [
     {
       "id": "ARS",
@@ -322,7 +322,7 @@
         "mp": 14
       }
     },
-    "laterMatches": 40,
+    "laterMatches": 41,
     "laterMatchIds": [
       "401878743",
       "401878744",
@@ -363,7 +363,8 @@
       "401879191",
       "401879193",
       "401879189",
-      "401879194"
+      "401879194",
+      "401879182"
     ],
     "expectedSource": "https://en.wikipedia.org/wiki/2026%E2%80%9327_Premier_League",
     "expectedSources": [
@@ -375,11 +376,11 @@
     "note": "Checksum is the Premier League table after matches played on 6 December 2026, for kickoffs before 2026-12-07T00:00:00Z. Wikipedia cites the Premier League and lists every club on 14 games; ESPN shows the same records. The previous index's six clubs also match that day's Sky Sports table. Later finished league matches stay in the index and do not fail this check."
   },
   "summary": {
-    "matches": 270,
+    "matches": 271,
     "byCompetition": {
       "欧洲超级杯": 1,
       "社区盾": 1,
-      "英超": 180,
+      "英超": 181,
       "联赛杯": 34,
       "欧冠": 30,
       "欧联": 18,
@@ -388,7 +389,7 @@
     "redsMissing": 0,
     "expectationMissing": 0,
     "expectationBySource": {
-      "polymarket": 265,
+      "polymarket": 266,
       "kalshi": 5
     }
   },
@@ -19070,6 +19071,75 @@
         "scopeNote": "胜平负市场价格按常规时间（含补时、不含加时和点球）结算；页面描述未单独改写时沿用这一足球三项盘惯例。",
         "titleHome": "Aston Villa FC",
         "titleAway": "Liverpool FC",
+        "venueAligned": true
+      }
+    },
+    {
+      "id": "401879182",
+      "kickoff": "2027-01-01T20:00:00Z",
+      "competitionSlug": "eng.1",
+      "competitionZh": "英超",
+      "competitionEn": "Premier League",
+      "kind": "league",
+      "stage": "league",
+      "knockoutTie": false,
+      "decided": false,
+      "home": {
+        "espnId": "357",
+        "code": "LEE",
+        "en": "Leeds United",
+        "zh": "利兹联",
+        "goals": 3,
+        "pens": null
+      },
+      "away": {
+        "espnId": "368",
+        "code": "EVE",
+        "en": "Everton",
+        "zh": "埃弗顿",
+        "goals": 1,
+        "pens": null
+      },
+      "homeWinner": true,
+      "awayWinner": false,
+      "homeReds": 0,
+      "awayReds": 0,
+      "redsStatus": "recorded",
+      "redsNote": null,
+      "wentToExtraTime": false,
+      "decidedByPenalties": false,
+      "homeGoalsReg": 3,
+      "awayGoalsReg": 1,
+      "homeGoalsEt": 0,
+      "awayGoalsEt": 0,
+      "regulationKnown": true,
+      "statusName": "STATUS_FULL_TIME",
+      "scoreSource": "https://www.espn.com/soccer/match/_/gameId/401879182",
+      "scoreSourceName": "ESPN",
+      "tieId": null,
+      "expectation": {
+        "status": "ok",
+        "source": "polymarket",
+        "sourceLabel": "Polymarket 开赛前最后一口价（价格历史 as_of 开球前 1 秒）",
+        "slug": "epl-lee-eve-2027-01-01",
+        "eventUrl": "https://polymarket.com/event/epl-lee-eve-2027-01-01",
+        "description": "In the upcoming Premier League match between Leeds United FC and Everton FC, originally scheduled for Friday, January 1, 2027 at 3:00 PM ET (as of creation of the first market related to the event):",
+        "questions": {
+          "home": "Will Leeds United FC win on 2027-01-01?",
+          "draw": "Will Leeds United FC vs. Everton FC end in a draw?",
+          "away": "Will Everton FC win on 2027-01-01?"
+        },
+        "pricedAt": "2027-01-01T19:59:21Z",
+        "rawHome": 0.535,
+        "rawDraw": 0.275,
+        "rawAway": 0.195,
+        "pHome": 0.5323383084577115,
+        "pDraw": 0.2736318407960199,
+        "pAway": 0.19402985074626863,
+        "scope": "regulation",
+        "scopeNote": "胜平负市场价格按常规时间（含补时、不含加时和点球）结算；页面描述未单独改写时沿用这一足球三项盘惯例。",
+        "titleHome": "Leeds United FC",
+        "titleAway": "Everton FC",
         "venueAligned": true
       }
     }
